@@ -1,0 +1,58 @@
+// Global SvelteKit Server Hook: Session Validation, Strict Admin RBAC Guard, and Security Headers
+import { error, redirect } from '@sveltejs/kit';
+import {
+  SESSION_COOKIE_NAME,
+  isAuthorizedForPath,
+  verifySessionToken
+} from '#lib/server/auth.js';
+
+/** @type {import('@sveltejs/kit/hooks').Handle} */
+export async function handle({ event, resolve }) {
+  const token = event.cookies.get(SESSION_COOKIE_NAME);
+  const user = verifySessionToken(token);
+  event.locals.user = user;
+
+  const { pathname } = event.url;
+
+  // Protect every /admin route (except /admin/login and /admin/logout)
+  if (pathname.startsWith('/admin') && pathname !== '/admin/login' && pathname !== '/admin/logout') {
+    if (!user) {
+      const next = encodeURIComponent(pathname + event.url.search);
+      throw redirect(303, `/admin/login?next=${next}`);
+    }
+    if (!isAuthorizedForPath(user.role, pathname)) {
+      throw error(403, 'Access denied: your role does not have permission for this administrative module.');
+    }
+  }
+
+  const response = await resolve(event);
+
+  // Security headers on all responses
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+  response.headers.set(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data:",
+      "connect-src 'self'",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'"
+    ].join('; ')
+  );
+
+  // Prevent caching of sensitive resident/evacuee/admin pages
+  if (pathname.startsWith('/admin')) {
+    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    response.headers.set('Pragma', 'no-cache');
+  }
+
+  return response;
+}
