@@ -187,7 +187,7 @@ async function tryGeminiSynthesis(criteria, ctx, baseline) {
 
   try {
     const res = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
       {
         method: 'POST',
         headers: {
@@ -198,7 +198,7 @@ async function tryGeminiSynthesis(criteria, ctx, baseline) {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 450,
+            maxOutputTokens: 600,
             responseMimeType: 'application/json'
           }
         }),
@@ -208,7 +208,9 @@ async function tryGeminiSynthesis(criteria, ctx, baseline) {
 
     if (!res.ok) return null;
     const payload = await res.json();
-    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts = payload?.candidates?.[0]?.content?.parts ?? [];
+    const textPart = parts.find((/** @type {any} */ p) => typeof p?.text === 'string' && !p?.thought);
+    const rawText = textPart?.text;
     if (typeof rawText !== 'string') return null;
 
     const parsed = JSON.parse(rawText);
