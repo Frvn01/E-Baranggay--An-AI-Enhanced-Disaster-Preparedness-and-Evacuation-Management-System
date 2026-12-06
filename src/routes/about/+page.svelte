@@ -53,7 +53,7 @@
         <h3 class="text-sm font-bold text-[#1D3557] mb-2">3. Output</h3>
         <ul class="space-y-1.5 text-xs text-[#495057] leading-relaxed">
           <li>Adaptable E-Baranggay web platform</li>
-          <li>Real-time alerts, routes & incident reporting</li>
+          <li>Centralized alerts, routes & incident reporting</li>
           <li>Administrative dashboard & CSV/Print reports</li>
           <li>Explainable AI risk score & recommended actions</li>
         </ul>
@@ -65,8 +65,8 @@
   <section class="p-5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-3">
     <Icon name="info" class="w-5 h-5 shrink-0 mt-0.5 text-[#996300]" />
     <div class="text-sm text-[#996300] leading-relaxed">
-      <strong class="block text-[#0D1117] mb-1">Decision-Support Scope</strong>
-      The AI Risk Assessment module assists Barangay DRRM officials by weighing hazard intensity, coastal proximity, population density, historical incidents, and infrastructure readiness. It does not forecast exact disaster occurrence or replace official PAGASA, PHIVOLCS, or NDRRMC directives.
+      <strong class="block text-[#0D1117] mb-1">Prototype Scope &amp; Limitations</strong>
+      The AI Risk Assessment module combines defined hazard criteria with available Barangay 87 system data (open incidents, shelter occupancy, and resident records) as a decision-support aid. It does not predict exact disaster occurrence or replace official PAGASA, PHIVOLCS, or NDRRMC directives. Evacuation center occupancy reflects manually updated staff records rather than automated real-time capacity sensing, and baseline entries are sample demonstration records.
     </div>
   </section>
 </div>

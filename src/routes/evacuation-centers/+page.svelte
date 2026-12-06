@@ -29,7 +29,7 @@
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
     <div>
       <h1 class="text-3xl font-bold text-[#1D3557] text-balance">Designated Evacuation Centers</h1>
-      <p class="mt-2 text-sm text-[#495057]">Live shelter capacity and amenities serving {data.config.barangayName}</p>
+      <p class="mt-2 text-sm text-[#495057]">Manually updated shelter capacity and amenities serving {data.config.barangayName}</p>
     </div>
     <a
       href="/evacuation-routes"
@@ -41,10 +41,18 @@
   </div>
 
   <!-- Summary KPIs (Rule 18: tabular-nums) -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
     <StatCard label="Open Shelters" value="{openCount} / {data.centers.length}" sub="Active facilities" color="#2D6A4F" />
-    <StatCard label="Current Evacuees" value={totalOccupied.toLocaleString()} sub="Checked in" color="#1D3557" />
+    <StatCard label="Recorded Evacuees" value={totalOccupied.toLocaleString()} sub="Staff-logged check-ins" color="#1D3557" />
     <StatCard label="Available Spaces" value={(totalCapacity - totalOccupied).toLocaleString()} sub="Total capacity {totalCapacity.toLocaleString()}" color="#1D3557" />
+  </div>
+
+  <!-- Scope & Limitations Notice -->
+  <div class="mb-8 p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-3">
+    <Icon name="info" class="w-4 h-4 shrink-0 mt-0.5 text-[#996300]" />
+    <p class="text-xs text-[#996300] leading-relaxed">
+      <strong class="text-[#0D1117]">Manual Record Notice:</strong> Occupancy figures reflect records manually updated by authorized barangay personnel and do not represent automated real-time capacity monitoring or automatic full-capacity alerts. Baseline entries shown are for Barangay 87 prototype demonstration.
+    </p>
   </div>
 
   {#if loading}

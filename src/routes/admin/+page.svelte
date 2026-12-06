@@ -31,7 +31,7 @@
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
     <div>
       <h1 class="text-2xl font-bold text-[#1D3557] text-balance">BDRRMC Operations Dashboard</h1>
-      <p class="text-sm text-[#495057] mt-1">Real-time disaster preparedness and evacuation status for {data.config.barangayName}</p>
+      <p class="text-sm text-[#495057] mt-1">Centralized disaster preparedness and manually updated evacuation status for {data.config.barangayName}</p>
     </div>
     <a
       href="/admin/ai-assessment"

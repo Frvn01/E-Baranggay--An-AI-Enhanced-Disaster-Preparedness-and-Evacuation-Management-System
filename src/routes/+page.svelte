@@ -22,7 +22,7 @@
 
   const quickLinks = [
     { href: '/announcements', label: 'Announcements & Alerts', desc: 'Official warnings and flood bulletins', icon: 'bell', color: '#E63946' },
-    { href: '/evacuation-centers', label: 'Evacuation Centers', desc: 'Live shelter capacity and amenities', icon: 'building', color: '#1D3557' },
+    { href: '/evacuation-centers', label: 'Evacuation Centers', desc: 'Staff-updated shelter capacity and amenities', icon: 'building', color: '#1D3557' },
     { href: '/evacuation-routes', label: 'Barangay 87 Evacuation Map', desc: 'Manlurip & Cogon safe inland routes', icon: 'map', color: '#2D6A4F' },
     { href: '/preparedness', label: 'Preparedness Guides', desc: '6-hazard checklists before, during, after', icon: 'clipboard', color: '#996300' },
     { href: '/emergency-contacts', label: 'Emergency Contacts', desc: 'Barangay 87, BHERT, Fire, Police, 911', icon: 'phone', color: '#1D3557' },
@@ -82,7 +82,7 @@
           Barangay 87 Typhoon, Flood & Evacuation Command
         </h1>
         <p class="text-base text-[#495057] leading-relaxed">
-          Real-time evacuation center capacity, Manlurip–Baybay safe routes, incident reporting, and AI-supported risk assessment for {data.config.municipality}.
+          Designated evacuation center records, Manlurip–Baybay safe routes, incident reporting, and AI-supported risk assessment for {data.config.municipality}.
         </p>
 
         <div class="flex flex-wrap gap-3 pt-1">
@@ -193,12 +193,12 @@
   </div>
 </section>
 
-<!-- Evacuation Centers Live Capacity -->
+<!-- Evacuation Centers Capacity (Manually Updated) -->
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
   <div class="flex items-end justify-between gap-4 mb-6">
     <div>
       <h2 class="text-2xl font-bold text-[#1D3557] text-balance">Evacuation Center Capacity</h2>
-      <p class="mt-1 text-sm text-[#495057]">Live occupancy and available slots across designated shelters</p>
+      <p class="mt-1 text-sm text-[#495057]">Staff-updated occupancy and available slots across designated shelters (manual records, not automated sensors)</p>
     </div>
     <a href="/evacuation-centers" class="text-sm font-semibold text-[#E63946] hover:text-[#C1121F] transition-colors shrink-0">
       All shelters →

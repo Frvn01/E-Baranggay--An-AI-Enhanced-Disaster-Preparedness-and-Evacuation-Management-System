@@ -22,7 +22,7 @@
 <div class="max-w-5xl mx-auto space-y-6">
   <div>
     <h1 class="text-2xl font-bold text-[#1D3557] text-balance">Evacuation Center Occupancy Controls</h1>
-    <p class="text-sm text-[#495057] mt-1">Adjust live headcounts as residents arrive or depart designated shelters</p>
+    <p class="text-sm text-[#495057] mt-1">Manually record headcount updates as residents arrive or depart designated shelters (not automated live sensing)</p>
   </div>
 
   {#if form?.success}

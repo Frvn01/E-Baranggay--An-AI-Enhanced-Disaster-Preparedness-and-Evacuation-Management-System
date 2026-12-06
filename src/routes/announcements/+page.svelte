@@ -48,7 +48,7 @@
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
   <div class="mb-8">
     <h1 class="text-3xl font-bold text-[#1D3557] text-balance">Disaster Announcements &amp; Bulletins</h1>
-    <p class="mt-2 text-sm text-[#495057]">Official alerts issued by {data.config.barangayName} DRRM Office</p>
+    <p class="mt-2 text-sm text-[#495057]">Prototype demonstration bulletins for {data.config.barangayName} DRRM Office — does not replace official PAGASA, PHIVOLCS, or NDRRMC warnings</p>
   </div>
 
   <!-- Filter chips -->

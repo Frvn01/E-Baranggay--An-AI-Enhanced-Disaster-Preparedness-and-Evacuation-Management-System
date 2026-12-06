@@ -1,5 +1,6 @@
-// Admin AI Assessment Server Load — admin/official only
-import { serverDb } from '#lib/server/db.js';
+// Admin AI Assessment Server Load & Action — admin/official only
+import { serverDb, logAudit } from '#lib/server/db.js';
+import { buildLiveContext, runHybridRiskAssessment } from '#lib/server/riskEngine.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
@@ -7,8 +8,35 @@ export async function load({ locals }) {
   return {
     user: locals.user,
     config: snap.config,
-    centers: snap.centers,
-    residents: snap.residents,
-    incidents: snap.incidents
+    liveContext: buildLiveContext(snap),
+    geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim())
   };
 }
+
+/** @type {import('./$types').Actions} */
+export const actions = {
+  assess: async ({ request, locals }) => {
+    const fd = await request.formData();
+    const rawInput = {
+      hazardType: fd.get('hazardType'),
+      signalLevel: fd.get('signalLevel'),
+      rainIntensity: fd.get('rainIntensity'),
+      coastalProximity: fd.get('coastalProximity'),
+      populationDensity: fd.get('populationDensity'),
+      previousIncidents: fd.get('previousIncidents'),
+      infrastructureCondition: fd.get('infrastructureCondition')
+    };
+
+    const snap = serverDb.getAdminSnapshot();
+    const assessment = await runHybridRiskAssessment(rawInput, snap);
+    const actor = locals.user?.username ?? 'unknown';
+
+    logAudit(
+      actor,
+      'AI_ASSESSMENT',
+      `${assessment.criteria.hazardType} risk computed: ${assessment.score}% (${assessment.level}) via ${assessment.engineMode}`
+    );
+
+    return { assessment };
+  }
+};

@@ -54,7 +54,7 @@
     </div>
 
     <div class="border-t border-[#DEE2E6] mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[#495057]">
-      <p>© 2026 E-Baranggay · {config.barangayName}, {config.municipality}</p>
+      <p>© 2026 E-Baranggay · {config.barangayName}, {config.municipality} · Functional Research Prototype (Sample Records)</p>
       <p>Aligned with Republic Act No. 10121 (Philippine DRRM Act of 2010)</p>
     </div>
   </div>
