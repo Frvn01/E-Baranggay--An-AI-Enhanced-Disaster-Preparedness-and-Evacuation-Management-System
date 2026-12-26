@@ -18,7 +18,9 @@ How to run, maintain and back up the system. Commands are typed in a terminal op
 
    `.env.local` is gitignored. Never commit it or paste its values into chat.
 4. In the Supabase SQL Editor, run these files once, in order:
-   `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_privacy.sql`, then `supabase/seed.sql` (sample data).
+   `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_privacy.sql`,
+   `supabase/migrations/0003_one_zone_spelling.sql`, then `supabase/seed.sql` (sample data).
+   When a new migration file appears later, run just that file.
 
 **Every time**
 
@@ -38,8 +40,20 @@ Each staff member has their own login. Roles:
 | Role | Can open |
 |---|---|
 | `admin` | everything, including Settings (barangay profile, staff passwords, audit log) and permanent deletion of records |
-| `official` | dashboard, residents (including deactivate/reactivate), incidents, centers, announcements, reports, AI assessment |
-| `bhert` | dashboard, residents (register, edit, status), incidents, centers |
+| `official` | dashboard, residents (including deactivate/reactivate), incidents, centers (including adding and editing centers), contacts & guides, announcements, reports, AI assessment |
+| `bhert` | dashboard, residents (register, edit, status), incidents (status and notes), centers (headcount and status) |
+
+## 2a. Keeping public information current
+
+- **Evacuation centers** (Admin → Evacuation Centers): staff record the headcount and set the status
+  (Open, Filling up, Full, Closed) by hand; residents see the time of the last update. Admins and officials add
+  centers and edit their details, including latitude/longitude (real map) and X/Y position (drawn offline map).
+- **Contacts & guides** (Admin → Contacts & Guides): the hotlines and preparedness checklists residents see.
+  Verify every phone number with the barangay before the pilot; some sample numbers are placeholders.
+- **Incidents** (Admin → Incident Reports): move each report through Reported → Verified → Responding → Resolved and
+  add field notes. Every change is in the audit log.
+- **AI risk assessment**: every run is saved under "Recent Assessments". Gemini-written text is labelled
+  "AI-generated" and is for review by authorized officials.
 
 Create an account:
 

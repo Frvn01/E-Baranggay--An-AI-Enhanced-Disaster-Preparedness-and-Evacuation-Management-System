@@ -3,6 +3,7 @@
   import Icon from '#lib/components/ui/Icon.svelte';
   import StatCard from '#lib/components/ui/StatCard.svelte';
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
+  import { incidentStatus, isOpenIncident } from '#lib/constants.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -11,12 +12,10 @@
   let unaccountedCount = $derived(data.residents.filter(r => r.status === 'unaccounted').length);
   let openCentersCount = $derived(data.centers.filter(c => c.status === 'open').length);
   let highAlertsCount = $derived(data.announcements.filter(a => a.severity === 'high').length);
-  let ongoingIncidentsCount = $derived(data.incidents.filter(i => i.status === 'ongoing').length);
+  let ongoingIncidentsCount = $derived(data.incidents.filter(isOpenIncident).length);
 
   /** @type {Record<string, string>} */
   const severityColor = { high: '#B91C1C', medium: '#996300', low: '#2D6A4F' };
-  /** @type {Record<string, string>} */
-  const statusColor = { ongoing: '#B91C1C', resolved: '#2D6A4F' };
   /** @type {Record<string, string>} */
   const residentColor = { home: '#495057', evacuated: '#2D6A4F', unaccounted: '#B91C1C' };
   /** @type {Record<string, string>} */
@@ -63,7 +62,7 @@
     <div class="animate-fade-up"><StatCard label="Unaccounted" value={unaccountedCount} sub="Needs BHERT check" color="#E63946" /></div>
     <div class="animate-fade-up"><StatCard label="Open Shelters" value="{openCentersCount}/{data.centers.length}" sub="Operational" color="#2D6A4F" /></div>
     <div class="animate-fade-up"><StatCard label="Active Alerts" value={highAlertsCount} sub="High priority" color="#E63946" /></div>
-    <div class="animate-fade-up"><StatCard label="Open Incidents" value={ongoingIncidentsCount} sub="Ongoing response" color="#996300" /></div>
+    <div class="animate-fade-up"><StatCard label="Open Incidents" value={ongoingIncidentsCount} sub="Not yet resolved" color="#996300" /></div>
   </div>
 
   <!-- Main Operational Panels -->
@@ -130,7 +129,7 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-mono text-[#495057]">{inc.id}</span>
-                <span class="text-xs font-semibold capitalize" style="color: {statusColor[inc.status] ?? '#495057'};">{inc.status}</span>
+                <span class="text-xs font-semibold" style="color: {incidentStatus(inc.status).color};">{incidentStatus(inc.status).label}</span>
                 <span class="text-xs tabular text-[#495057]">{inc.date} · {inc.time}</span>
               </div>
               <p class="text-sm font-semibold text-[#0D1117] mt-0.5">{inc.type} — {inc.location}</p>

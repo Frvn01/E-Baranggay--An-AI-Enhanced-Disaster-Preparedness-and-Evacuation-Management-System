@@ -1,14 +1,16 @@
 <!-- Emergency Contacts Directory -->
 <script>
   import Icon from '#lib/components/ui/Icon.svelte';
-  import { emergencyContacts } from '#lib/data/mockData.js';
 
-  const categories = ['All', ...new Set(emergencyContacts.map(c => c.category))];
+  /** @type {{ data: import('./$types').PageData }} */
+  let { data } = $props();
+
+  let categories = $derived(['All', ...new Set(data.contacts.map(c => c.category))]);
   let activeCategory = $state('All');
   let search = $state('');
 
   let filtered = $derived(
-    emergencyContacts.filter(c => {
+    data.contacts.filter(c => {
       const catOk = activeCategory === 'All' || c.category === activeCategory;
       const q = search.trim().toLowerCase();
       const searchOk = !q || c.name.toLowerCase().includes(q) || c.number.includes(q);

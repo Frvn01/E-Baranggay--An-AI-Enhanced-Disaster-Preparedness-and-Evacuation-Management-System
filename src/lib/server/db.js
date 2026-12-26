@@ -325,6 +325,29 @@ async function readCenters() {
   return rows.map(toCenter);
 }
 
+/**
+ * @typedef {{ name: string, address: string, lat: number | null, lng: number | null, mapX: number | null, mapY: number | null,
+ *   capacity: number, contact: string, facilities: string[], hazardTypes: string[], distance: string, elevationNote: string }} CenterDraft
+ */
+
+/** @param {CenterDraft} d */
+function centerRow(d) {
+  return {
+    name: d.name,
+    address: d.address,
+    lat: d.lat,
+    lng: d.lng,
+    map_x: d.mapX,
+    map_y: d.mapY,
+    capacity: d.capacity,
+    contact: d.contact,
+    facilities: d.facilities,
+    hazard_types: d.hazardTypes,
+    distance: d.distance,
+    elevation_note: d.elevationNote
+  };
+}
+
 export const serverDb = {
   // Public-safe reads (no resident PII or reporter names)
   async getPublicData() {
@@ -333,7 +356,9 @@ export const serverDb = {
       readAnnouncements(),
       readCenters()
     ]);
-    return { config, announcements, centers };
+    // Residents see when a center was last updated, not which staff account did it.
+    const publicCenters = centers.map(({ occupancyUpdatedBy: _by, ...c }) => c);
+    return { config, announcements, centers: publicCenters };
   },
 
   // Admin/Official-only reads
@@ -433,20 +458,17 @@ export const serverDb = {
   async adjustCenterOccupancy(id, delta, actor) {
     const sb = getSupabase();
     const c = must(
-      await sb.from('evacuation_centers').select('capacity, current_count, status').eq('id', id).maybeSingle(),
+      await sb.from('evacuation_centers').select('capacity, current_count').eq('id', id).maybeSingle(),
       'reading evacuation center'
     );
     if (!c) return;
     const next = Math.max(0, Math.min(c.capacity, c.current_count + delta));
-    const ratio = next / c.capacity;
-    // A center closed by staff stays closed; otherwise status follows the recorded headcount.
-    const status = c.status === 'closed' ? 'closed' : ratio >= 0.95 ? 'full' : ratio >= 0.65 ? 'partial' : 'open';
+    // Status is set by staff (setCenterStatus); a headcount change never changes it automatically.
     must(
       await sb
         .from('evacuation_centers')
         .update({
           current_count: next,
-          status,
           occupancy_updated_by: actor,
           occupancy_updated_at: new Date().toISOString()
         })
@@ -454,6 +476,140 @@ export const serverDb = {
       'updating evacuation center occupancy'
     );
     await logAudit(actor, 'UPDATE_CENTER', `Adjusted occupancy on ${id} by ${delta > 0 ? `+${delta}` : delta}`);
+  },
+
+  /** @param {string} id @param {'open'|'partial'|'full'|'closed'} status @param {string} actor */
+  async setCenterStatus(id, status, actor) {
+    const rows = must(
+      await getSupabase()
+        .from('evacuation_centers')
+        .update({ status, occupancy_updated_by: actor, occupancy_updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select('id'),
+      'setting evacuation center status'
+    );
+    if (!rows?.length) return false;
+    await logAudit(actor, 'CENTER_STATUS', `Set ${id} status to ${status}`);
+    return true;
+  },
+
+  /** @param {CenterDraft} draft @param {string} actor */
+  async addCenter(draft, actor) {
+    const row = await insertWithNextId('evacuation_centers', 'EC-', 3, (id) => ({
+      id,
+      ...centerRow(draft),
+      current_count: 0,
+      status: 'open',
+      occupancy_updated_by: actor,
+      occupancy_updated_at: new Date().toISOString()
+    }));
+    await logAudit(actor, 'ADD_CENTER', `Added evacuation center ${row.id}: ${row.name}`);
+    return toCenter(row);
+  },
+
+  /**
+   * @param {string} id @param {CenterDraft} draft @param {string} actor
+   * @returns {Promise<'ok' | 'not-found' | 'below-occupancy'>}
+   */
+  async updateCenter(id, draft, actor) {
+    const sb = getSupabase();
+    const c = must(await sb.from('evacuation_centers').select('current_count').eq('id', id).maybeSingle(), 'reading evacuation center');
+    if (!c) return 'not-found';
+    if (draft.capacity < c.current_count) return 'below-occupancy';
+    must(await sb.from('evacuation_centers').update(centerRow(draft)).eq('id', id), 'updating evacuation center');
+    await logAudit(actor, 'EDIT_CENTER', `Edited details of ${id}`);
+    return 'ok';
+  },
+
+  // ---------------- Emergency contacts ----------------
+
+  async getContacts() {
+    const rows = mustList(
+      await getSupabase().from('emergency_contacts').select('*').order('sort_order').order('id'),
+      'reading emergency contacts'
+    );
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      number: r.number,
+      category: r.category,
+      available: r.available,
+      sortOrder: r.sort_order
+    }));
+  },
+
+  /** @param {{ name: string, number: string, category: string, available: string, sortOrder: number }} d @param {string} actor */
+  async addContact(d, actor) {
+    const row = await insertWithNextId('emergency_contacts', 'CNT-', 3, (id) => ({
+      id,
+      name: d.name,
+      number: d.number,
+      category: d.category,
+      available: d.available,
+      sort_order: d.sortOrder
+    }));
+    await logAudit(actor, 'ADD_CONTACT', `Added contact ${row.id}: ${row.name}`);
+  },
+
+  /** @param {string} id @param {{ name: string, number: string, category: string, available: string, sortOrder: number }} d @param {string} actor */
+  async updateContact(id, d, actor) {
+    const rows = must(
+      await getSupabase()
+        .from('emergency_contacts')
+        .update({ name: d.name, number: d.number, category: d.category, available: d.available, sort_order: d.sortOrder })
+        .eq('id', id)
+        .select('id'),
+      'updating contact'
+    );
+    if (!rows?.length) return false;
+    await logAudit(actor, 'EDIT_CONTACT', `Edited contact ${id}`);
+    return true;
+  },
+
+  /** @param {string} id @param {string} actor */
+  async deleteContact(id, actor) {
+    const rows = must(await getSupabase().from('emergency_contacts').delete().eq('id', id).select('id, name'), 'deleting contact');
+    if (!rows?.length) return false;
+    await logAudit(actor, 'DELETE_CONTACT', `Removed contact ${id}: ${rows[0].name}`);
+    return true;
+  },
+
+  // ---------------- Preparedness guides ----------------
+
+  async getGuides() {
+    const rows = mustList(
+      await getSupabase().from('preparedness_guides').select('*').order('sort_order').order('id'),
+      'reading preparedness guides'
+    );
+    /** @param {unknown} v */
+    const steps = (v) => (Array.isArray(v) ? v.map(String) : []);
+    return rows.map((r) => ({
+      id: r.id,
+      hazard: r.hazard,
+      icon: r.icon,
+      summary: r.summary,
+      beforeTitle: r.before_title,
+      before: steps(r.before_steps),
+      duringTitle: r.during_title,
+      during: steps(r.during_steps),
+      afterTitle: r.after_title,
+      after: steps(r.after_steps)
+    }));
+  },
+
+  /** @param {string} id @param {{ summary: string, before: string[], during: string[], after: string[] }} d @param {string} actor */
+  async updateGuide(id, d, actor) {
+    const rows = must(
+      await getSupabase()
+        .from('preparedness_guides')
+        .update({ summary: d.summary, before_steps: d.before, during_steps: d.during, after_steps: d.after })
+        .eq('id', id)
+        .select('id, hazard'),
+      'updating preparedness guide'
+    );
+    if (!rows?.length) return false;
+    await logAudit(actor, 'EDIT_GUIDE', `Edited ${rows[0].hazard} preparedness guide`);
+    return true;
   },
 
   /** @param {string} id @param {'home'|'evacuated'|'unaccounted'} status @param {string|null} centerId @param {string} actor */
@@ -600,16 +756,95 @@ export const serverDb = {
     return item;
   },
 
-  /** @param {string} id @param {string} actor */
-  async resolveIncident(id, actor) {
-    must(
-      await getSupabase()
+  /**
+   * Move an incident through the workflow (ongoing -> verified -> responding -> resolved), optionally with a note.
+   * @param {string} id @param {'ongoing'|'verified'|'responding'|'resolved'} status @param {string} actor @param {string} [note]
+   */
+  async setIncidentStatus(id, status, actor, note = '') {
+    const sb = getSupabase();
+    const resolved = status === 'resolved';
+    const rows = must(
+      await sb
         .from('incidents')
-        .update({ status: 'resolved', resolved_by: actor, resolved_at: new Date().toISOString() })
-        .eq('id', id),
-      'resolving incident'
+        .update({
+          status,
+          resolved_by: resolved ? actor : null,
+          resolved_at: resolved ? new Date().toISOString() : null
+        })
+        .eq('id', id)
+        .select('id'),
+      'updating incident status'
     );
-    await logAudit(actor, 'RESOLVE_INCIDENT', `Marked ${id} as resolved`);
+    if (!rows?.length) return false;
+    if (note) {
+      must(await sb.from('incident_notes').insert({ incident_id: id, note, actor }), 'saving incident note');
+    }
+    await logAudit(actor, 'INCIDENT_STATUS', `Set ${id} to ${status}${note ? ' (with note)' : ''}`);
+    return true;
+  },
+
+  /** @param {string} id @param {string} note @param {string} actor */
+  async addIncidentNote(id, note, actor) {
+    const result = await getSupabase().from('incident_notes').insert({ incident_id: id, note, actor });
+    if (result.error?.code === '23503') return false; // no such incident
+    must(result, 'saving incident note');
+    await logAudit(actor, 'INCIDENT_NOTE', `Added a note to ${id}`);
+    return true;
+  },
+
+  /** Notes for all incidents, newest first, grouped by incident id. */
+  async getIncidentNotes() {
+    const rows = mustList(
+      await getSupabase().from('incident_notes').select('*').order('created_at', { ascending: false }),
+      'reading incident notes'
+    );
+    /** @type {Record<string, Array<{ note: string, actor: string, at: string }>>} */
+    const byIncident = {};
+    for (const r of rows) {
+      const { date, time } = manilaParts(r.created_at);
+      (byIncident[r.incident_id] ??= []).push({ note: r.note, actor: r.actor, at: `${date} ${time}` });
+    }
+    return byIncident;
+  },
+
+  // ---------------- AI risk assessment history ----------------
+
+  /**
+   * @param {{ criteria: { hazardType: string }, score: number, level: string, engineMode: string, narrative: string }} a
+   * @param {string} actor
+   */
+  async saveAssessment(a, actor) {
+    must(
+      await getSupabase().from('risk_assessments').insert({
+        actor,
+        hazard_type: a.criteria.hazardType,
+        criteria: a.criteria,
+        score: a.score,
+        level: a.level,
+        engine_mode: a.engineMode,
+        narrative: a.narrative
+      }),
+      'saving risk assessment'
+    );
+  },
+
+  async listAssessments(limit = 10) {
+    const rows = mustList(
+      await getSupabase().from('risk_assessments').select('*').order('created_at', { ascending: false }).limit(limit),
+      'reading risk assessment history'
+    );
+    return rows.map((r) => {
+      const { date, time } = manilaParts(r.created_at);
+      return {
+        id: r.id,
+        at: `${date} ${time}`,
+        actor: r.actor,
+        hazardType: r.hazard_type,
+        score: r.score,
+        level: r.level,
+        engineMode: r.engine_mode
+      };
+    });
   },
 
   /**

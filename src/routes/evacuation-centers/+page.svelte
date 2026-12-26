@@ -1,20 +1,18 @@
 <!-- Evacuation Centers Page -->
 <script>
-  import { onMount } from 'svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
+  import { centerStatus } from '#lib/constants.js';
   import StatCard from '#lib/components/ui/StatCard.svelte';
-  import Skeleton from '#lib/components/ui/Skeleton.svelte';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
 
-  let loading = $state(true);
-
-  onMount(() => {
-    const t = setTimeout(() => loading = false, 200);
-    return () => clearTimeout(t);
-  });
+  /** @param {string | null | undefined} iso */
+  function updatedLabel(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
+  }
 
   let totalCapacity = $derived(data.centers.reduce((s, c) => s + c.capacity, 0));
   let totalOccupied = $derived(data.centers.reduce((s, c) => s + c.current, 0));
@@ -55,19 +53,11 @@
     </p>
   </div>
 
-  {#if loading}
-    <div class="space-y-4">
-      {#each [1, 2, 3] as _}
-        <div class="bg-white rounded-2xl border border-[#DEE2E6] p-6">
-          <Skeleton lines={4} />
-        </div>
-      {/each}
-    </div>
-  {:else}
-    <div class="space-y-4 stagger">
+  <div class="space-y-4 stagger">
       {#each data.centers as center}
-        {@const statusColor = center.status === 'open' ? '#2D6A4F' : center.status === 'partial' ? '#996300' : '#B91C1C'}
-        {@const statusBg = center.status === 'open' ? '#ECFDF5' : center.status === 'partial' ? '#FFFBEB' : '#FFF1F2'}
+        {@const cs = centerStatus(center.status)}
+        {@const statusColor = cs.color}
+        {@const statusBg = cs.bg}
         <a
           href="/evacuation-centers/{center.id}"
           class="animate-fade-up block bg-white rounded-2xl border border-[#DEE2E6] hover:border-[#1D3557] transition-colors group p-6"
@@ -83,8 +73,8 @@
                   <span class="text-xs font-mono text-[#495057]">{center.id}</span>
                   <h2 class="font-bold text-base text-[#0D1117] group-hover:text-[#1D3557] text-balance">{center.name}</h2>
                 </div>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-md capitalize" style="background: {statusBg}; color: {statusColor};">
-                  {center.status}
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-md" style="background: {statusBg}; color: {statusColor};">
+                  {cs.label}
                 </span>
               </div>
 
@@ -102,11 +92,13 @@
 
               <div class="max-w-sm">
                 <CapacityMeter current={center.current} capacity={center.capacity} status={center.status} />
+                {#if center.occupancyUpdatedAt}
+                  <p class="text-xs text-[#495057] mt-1.5">Headcount updated by barangay staff · {updatedLabel(center.occupancyUpdatedAt)}</p>
+                {/if}
               </div>
             </div>
           </div>
         </a>
       {/each}
     </div>
-  {/if}
 </div>

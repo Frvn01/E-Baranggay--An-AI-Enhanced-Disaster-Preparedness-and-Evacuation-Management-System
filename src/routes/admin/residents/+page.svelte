@@ -3,6 +3,7 @@
   import Icon from '#lib/components/ui/Icon.svelte';
   import StatCard from '#lib/components/ui/StatCard.svelte';
   import { enhance } from '$app/forms';
+  import { ZONES } from '#lib/constants.js';
 
   /** @type {{ data: import('./$types').PageData, form: import('./$types').ActionData }} */
   let { data, form } = $props();
@@ -13,7 +14,6 @@
   /** @type {string | null} */
   let editingId = $state(null);
 
-  const ZONES = ['Zone A (Manlurip)', 'Zone B (Baybay)', 'Zone C (Cogon)', 'Zone D (Upland)'];
 
   $effect(() => {
     if (form?.addSuccess) showAddForm = false;

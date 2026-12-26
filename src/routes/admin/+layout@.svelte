@@ -23,6 +23,7 @@
     { href: '/admin/residents', label: 'Evacuation Monitoring', icon: 'users', roles: ['admin', 'official', 'bhert'] },
     { href: '/admin/evacuation-centers', label: 'Evacuation Centers', icon: 'building', roles: ['admin', 'official', 'bhert'] },
     { href: '/admin/incidents', label: 'Incident Reports', icon: 'alert', roles: ['admin', 'official', 'bhert'] },
+    { href: '/admin/content', label: 'Contacts & Guides', icon: 'phone', roles: ['admin', 'official'] },
     { href: '/admin/ai-assessment', label: 'AI Risk Assessment', icon: 'cpu', roles: ['admin', 'official'] },
     { href: '/admin/reports', label: 'Report Generation', icon: 'document', roles: ['admin', 'official'] },
     { href: '/admin/settings', label: 'Barangay Config', icon: 'cog', roles: ['admin'] }

@@ -1,15 +1,17 @@
 // Admin AI Assessment Server Load & Action — admin/official only
+import { GEMINI_API_KEY } from '$app/env/private';
 import { serverDb, logAudit } from '#lib/server/db.js';
 import { buildLiveContext, runHybridRiskAssessment } from '#lib/server/riskEngine.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
-  const snap = await serverDb.getAdminSnapshot();
+  const [snap, history] = await Promise.all([serverDb.getAdminSnapshot(), serverDb.listAssessments(10)]);
   return {
     user: locals.user,
     config: snap.config,
     liveContext: buildLiveContext(snap),
-    geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim())
+    geminiConfigured: Boolean(GEMINI_API_KEY),
+    history
   };
 }
 
@@ -31,6 +33,7 @@ export const actions = {
     const assessment = await runHybridRiskAssessment(rawInput, snap);
     const actor = locals.user?.username ?? 'unknown';
 
+    await serverDb.saveAssessment(assessment, actor);
     await logAudit(
       actor,
       'AI_ASSESSMENT',

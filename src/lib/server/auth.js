@@ -252,6 +252,7 @@ export function isAuthorizedForPath(role, pathname) {
   }
   if (
     pathname.startsWith('/admin/announcements') ||
+    pathname.startsWith('/admin/content') ||
     pathname.startsWith('/admin/ai-assessment') ||
     pathname.startsWith('/admin/reports')
   ) {

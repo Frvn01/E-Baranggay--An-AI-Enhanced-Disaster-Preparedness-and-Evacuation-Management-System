@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import Icon from '#lib/components/ui/Icon.svelte';
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
+  import { centerStatus } from '#lib/constants.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -25,8 +26,9 @@
   </a>
 
   {#if center}
-    {@const statusColor = center.status === 'open' ? '#2D6A4F' : center.status === 'partial' ? '#996300' : '#B91C1C'}
-    {@const statusBg = center.status === 'open' ? '#ECFDF5' : center.status === 'partial' ? '#FFFBEB' : '#FFF1F2'}
+    {@const cs = centerStatus(center.status)}
+    {@const statusColor = cs.color}
+    {@const statusBg = cs.bg}
 
     <div class="bg-white rounded-2xl border border-[#DEE2E6] overflow-hidden mb-5">
       <div class="px-6 py-5 border-b border-[#DEE2E6] flex items-start justify-between gap-4">
@@ -35,8 +37,8 @@
           <h1 class="text-2xl font-bold text-[#1D3557] text-balance mt-0.5">{center.name}</h1>
           <p class="text-sm text-[#495057] mt-1">{center.address}</p>
         </div>
-        <span class="text-xs font-bold px-3 py-1.5 rounded-lg capitalize shrink-0" style="background: {statusBg}; color: {statusColor};">
-          {center.status}
+        <span class="text-xs font-bold px-3 py-1.5 rounded-lg  shrink-0" style="background: {statusBg}; color: {statusColor};">
+          {cs.label}
         </span>
       </div>
 

@@ -1,9 +1,12 @@
 <!-- Preparedness Guides Page (Covers all 6 hazards from Scope & Limitations) -->
 <script>
   import Icon from '#lib/components/ui/Icon.svelte';
-  import { preparednessGuides } from '#lib/data/mockData.js';
 
-  let activeGuide = $state(preparednessGuides[0]);
+  /** @type {{ data: import('./$types').PageData }} */
+  let { data } = $props();
+
+  let activeId = $state('');
+  let activeGuide = $derived(data.guides.find(g => g.id === activeId) ?? data.guides[0]);
   let activeTab = $state('before');
 </script>
 
@@ -22,10 +25,10 @@
     <aside class="lg:w-60 shrink-0">
       <p class="text-xs font-semibold uppercase tracking-wide text-[#495057] mb-3">Hazard Type</p>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2">
-        {#each preparednessGuides as guide}
+        {#each data.guides as guide}
           <button
             type="button"
-            onclick={() => { activeGuide = guide; activeTab = 'before'; }}
+            onclick={() => { activeId = guide.id; activeTab = 'before'; }}
             class="flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-colors w-full"
             style={activeGuide?.id === guide.id
               ? 'background: #1D3557; border-color: #1D3557; color: #FFFFFF;'

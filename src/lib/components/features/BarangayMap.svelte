@@ -1,5 +1,6 @@
 <!-- Interactive Barangay 87 GIS Map (modeled on Barangay 87, Tacloban City boundary map) -->
 <script>
+  import { centerStatus } from '#lib/constants.js';
   import Icon from '#lib/components/ui/Icon.svelte';
 
   /**
@@ -17,12 +18,18 @@
   let zoom = $state(1);
   let selectedId = $state('EC-001');
 
-  /** @type {Record<string, { x: number, y: number }>} */
-  const centerCoords = {
-    'EC-001': { x: 465, y: 245 }, // Brgy 87 Multi-Purpose Hall (near Manlurip Rd / northern oval)
-    'EC-002': { x: 525, y: 82 },  // Brgy 86 Elementary School (North across boundary)
-    'EC-003': { x: 118, y: 318 }  // San Jose Central Inland Shelter (West inland corridor)
-  };
+  /**
+   * Pin position on the drawn map (800 x 560), set by staff in Admin → Evacuation Centers.
+   * A center without a position is placed along the bottom edge so it is still visible.
+   * @param {any} c @param {number} i
+   */
+  function pinPosition(c, i) {
+    if (typeof c.mapX === 'number' && typeof c.mapY === 'number') return { x: c.mapX, y: c.mapY };
+    return { x: 60 + ((i * 70) % 680), y: 525 };
+  }
+
+  /** Short pin label: EC-001 -> C1, EC-012 -> C12. @param {string} id */
+  const pinLabel = (id) => 'C' + (parseInt(id.replace(/\D/g, ''), 10) || '?');
 
   let selectedCenter = $derived(centers.find(c => c.id === selectedId) ?? centers[0]);
 
@@ -33,11 +40,7 @@
   }
 
   /** @param {string} status */
-  function statusColor(status) {
-    if (status === 'full') return '#E63946';
-    if (status === 'partial') return '#D97706';
-    return '#2D6A4F';
-  }
+  const statusColor = (status) => centerStatus(status).color;
 </script>
 
 <div class="bg-white rounded-2xl border border-[#DEE2E6] p-2">
@@ -253,8 +256,8 @@
       {/if}
 
       <!-- Evacuation Center Pins -->
-      {#each centers as c}
-        {@const pos = centerCoords[c.id] ?? { x: 400, y: 260 }}
+      {#each centers as c, i (c.id)}
+        {@const pos = pinPosition(c, i)}
         {@const isSel = c.id === selectedId}
         {@const pinCol = statusColor(c.status)}
         <g
@@ -288,7 +291,7 @@
             font-weight="700"
             fill={isSel ? '#FFFFFF' : '#1D3557'}
           >
-            {c.id.replace('EC-00', 'C')}
+            {pinLabel(c.id)}
           </text>
           <circle cx="11" cy="-11" r="4.5" fill={pinCol} stroke="#FFFFFF" stroke-width="1.5" />
         </g>
@@ -302,10 +305,10 @@
         <div class="flex items-start justify-between gap-2 mb-1">
           <span class="font-mono text-xs text-[#495057]">{selectedCenter.id}</span>
           <span
-            class="text-xs font-semibold px-2 py-0.5 rounded-md capitalize"
+            class="text-xs font-semibold px-2 py-0.5 rounded-md"
             style="background: {col}18; color: {col};"
           >
-            {selectedCenter.status}
+            {centerStatus(selectedCenter.status).label}
           </span>
         </div>
         <p class="text-sm font-semibold text-[#0D1117] text-balance">{selectedCenter.name}</p>

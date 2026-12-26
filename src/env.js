@@ -26,6 +26,10 @@ export const variables = defineEnvVars({
       'Supabase secret key (sb_secret_...). Server only: full database access. Never commit or paste it anywhere public.',
     schema: optional('SUPABASE_SECRET_KEY')
   },
+  GEMINI_API_KEY: {
+    description: 'Optional Google Gemini API key for AI-written risk summaries. Without it, the weighted criteria are used alone.',
+    schema: optional('GEMINI_API_KEY')
+  },
   AUTH_SECRET: {
     description:
       'Random value of 32+ characters that signs staff session cookies. Required in production. Generate with: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"',

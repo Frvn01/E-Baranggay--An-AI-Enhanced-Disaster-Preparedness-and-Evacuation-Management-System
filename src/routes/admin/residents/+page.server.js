@@ -5,9 +5,9 @@
 //   admin only:      permanently delete a record
 import { fail } from '@sveltejs/kit';
 import { serverDb, sanitizeText, logAuditThrottled } from '#lib/server/db.js';
+import { ZONES } from '#lib/constants.js';
 
 const VALID_STATUSES = ['home', 'evacuated', 'unaccounted'];
-const ZONES = ['Zone A (Manlurip)', 'Zone B (Baybay)', 'Zone C (Cogon)', 'Zone D (Upland)'];
 const RECORD_ID = /^RES-\d{3,6}$/;
 
 /** @param {App.Locals['user']} user */

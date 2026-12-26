@@ -262,7 +262,7 @@
                 {result.engineMode === 'hybrid-gemini' ? 'Gemini AI + Weighted Criteria + System Records' : 'Weighted Criteria + System Records'} · {result.generatedAt}
               </p>
             </div>
-            <span class="text-xs font-semibold tabular text-[#495057]">Confidence: {result.confidence}%</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#FFFBEB] text-[#996300]">Decision support only</span>
           </div>
 
           <div class="text-center py-5 rounded-xl border" style="border-color: {result.color}30; background: {result.color}0C;">
@@ -273,9 +273,15 @@
             </div>
           </div>
 
-          <p class="text-sm text-[#0D1117] leading-relaxed bg-[#F8F9FA] p-3.5 rounded-xl border border-[#DEE2E6]">
-            {result.narrative}
-          </p>
+          <div class="bg-[#F8F9FA] p-3.5 rounded-xl border border-[#DEE2E6] space-y-2">
+            {#if result.aiGenerated}
+              <p class="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded bg-[#EEF2F6] text-[#1D3557]">
+                <Icon name="cpu" class="w-3.5 h-3.5" />
+                AI-generated summary and actions (Gemini): for review by authorized officials
+              </p>
+            {/if}
+            <p class="text-sm text-[#0D1117] leading-relaxed">{result.narrative}</p>
+          </div>
 
           <!-- Explainable Factor Breakdown -->
           <div>
@@ -306,6 +312,19 @@
               {/each}
             </ul>
           </div>
+
+          <div class="pt-4 border-t border-[#DEE2E6]">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-[#495057] mb-2">What this score is based on</h3>
+            <ul class="space-y-1.5 list-disc pl-4">
+              {#each result.dataNotes as note}
+                <li class="text-xs text-[#495057] leading-relaxed">{note}</li>
+              {/each}
+            </ul>
+            <p class="text-xs text-[#495057] mt-2">
+              This is a decision-support estimate. It does not predict whether, where or when a disaster will happen, and it
+              does not replace official PAGASA, PHIVOLCS or NDRRMC warnings or the decisions of authorized personnel.
+            </p>
+          </div>
         </div>
       {:else}
         <div class="bg-white rounded-2xl border border-[#DEE2E6] p-10 text-center">
@@ -317,5 +336,38 @@
         </div>
       {/if}
     </div>
+  </div>
+
+  <!-- Assessment history (saved on every run) -->
+  <div class="bg-white rounded-2xl border border-[#DEE2E6] overflow-x-auto">
+    <div class="px-5 py-4 border-b border-[#DEE2E6]">
+      <h2 class="font-bold text-[#1D3557]">Recent Assessments</h2>
+      <p class="text-xs text-[#495057] mt-0.5">Every assessment is saved so the BDRRMC can review how the risk picture changed.</p>
+    </div>
+    {#if data.history.length === 0}
+      <p class="px-5 py-8 text-center text-sm text-[#495057]">No assessments yet.</p>
+    {:else}
+      <table class="w-full min-w-[560px]">
+        <thead>
+          <tr class="bg-[#F8F9FA] border-b border-[#DEE2E6]">
+            {#each ['When', 'Hazard', 'Score', 'Level', 'Method', 'By'] as h}
+              <th class="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[#495057]">{h}</th>
+            {/each}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#DEE2E6]">
+          {#each data.history as h (h.id)}
+            <tr>
+              <td class="px-5 py-3 text-xs tabular text-[#495057]">{h.at}</td>
+              <td class="px-5 py-3 text-sm text-[#0D1117]">{h.hazardType}</td>
+              <td class="px-5 py-3 text-sm font-semibold tabular text-[#0D1117]">{h.score}%</td>
+              <td class="px-5 py-3 text-sm text-[#0D1117]">{h.level}</td>
+              <td class="px-5 py-3 text-xs text-[#495057]">{h.engineMode === 'hybrid-gemini' ? 'Weighted + Gemini AI' : 'Weighted criteria'}</td>
+              <td class="px-5 py-3 text-xs font-semibold text-[#1D3557]">{h.actor}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
   </div>
 </div>

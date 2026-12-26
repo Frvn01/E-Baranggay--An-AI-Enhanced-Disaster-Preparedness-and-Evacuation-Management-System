@@ -1,8 +1,6 @@
 <!-- Announcements List Page -->
 <script>
-  import { onMount } from 'svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
-  import Skeleton from '#lib/components/ui/Skeleton.svelte';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -19,12 +17,6 @@
   ];
 
   let activeFilter = $state('all');
-  let loading = $state(true);
-
-  onMount(() => {
-    const t = setTimeout(() => loading = false, 220);
-    return () => clearTimeout(t);
-  });
 
   /** @type {Record<string, { bg: string, text: string, border: string, label: string }>} */
   const severityMap = {
@@ -67,15 +59,6 @@
     {/each}
   </div>
 
-  {#if loading}
-    <div class="space-y-4">
-      {#each [1, 2, 3] as _}
-        <div class="bg-white rounded-2xl border border-[#DEE2E6] p-5">
-          <Skeleton lines={3} />
-        </div>
-      {/each}
-    </div>
-  {:else}
     <div class="space-y-4 stagger">
       {#each filtered as ann}
         {@const sev = severityMap[ann.severity] ?? severityMap.info}
@@ -106,5 +89,4 @@
         </div>
       {/if}
     </div>
-  {/if}
 </div>

@@ -1,4 +1,6 @@
 // Server-side Hybrid AI Risk Assessment Engine (Defined Criteria + Live Barangay Data + Optional Gemini Synthesis)
+import { GEMINI_API_KEY } from '$app/env/private';
+import { isOpenIncident } from '#lib/constants.js';
 
 export const HAZARD_TYPES = ['Typhoon', 'Flood', 'Storm Surge', 'Landslide', 'Earthquake', 'Fire'];
 export const SIGNAL_LEVELS = ['Signal 1', 'Signal 2', 'Signal 3', 'Signal 4', 'Signal 5', 'N/A'];
@@ -24,7 +26,8 @@ const CRITERIA_WEIGHTS = {
  * @param {{ config: any, announcements: any[], centers: any[], residents: any[], incidents: any[] }} snap
  */
 export function buildLiveContext(snap) {
-  const ongoingIncidents = snap.incidents.filter(i => i.status === 'ongoing');
+  // Every incident that is not yet resolved (reported, verified or responding) counts as open.
+  const ongoingIncidents = snap.incidents.filter(isOpenIncident);
   const highSeverityIncidents = ongoingIncidents.filter(i => i.severity === 'high');
   const totalCapacity = snap.centers.reduce((s, c) => s + c.capacity, 0);
   const totalOccupied = snap.centers.reduce((s, c) => s + c.current, 0);
@@ -158,10 +161,31 @@ function computeWeightedProfile(criteria, ctx) {
     ];
   }
 
-  const dataSignalsPresent = (ctx.registeredHouseholdsCount > 0 ? 1 : 0) + (ctx.totalCapacity > 0 ? 1 : 0) + 1;
-  const confidence = Math.min(96, Math.round(78 + dataSignalsPresent * 5));
+  return { level, color, score: compositePct, factors, narrative, recommendations, dataNotes: describeData(ctx) };
+}
 
-  return { level, color, score: compositePct, confidence, factors, narrative, recommendations };
+/**
+ * Plain statements of what data the score used and what it could not check.
+ * Replaces a numeric "confidence", which had no statistical basis.
+ * @param {ReturnType<typeof buildLiveContext>} ctx
+ * @returns {string[]}
+ */
+function describeData(ctx) {
+  const notes = [
+    'Hazard, weather, exposure and infrastructure criteria are entered by staff; they are not checked against PAGASA or PHIVOLCS data.'
+  ];
+  notes.push(
+    ctx.registeredHouseholdsCount > 0
+      ? `Resident factors use ${ctx.registeredHouseholdsCount} registered household(s); unregistered households are not counted.`
+      : 'No households are registered, so unaccounted and vulnerable-household factors count as zero.'
+  );
+  notes.push(
+    ctx.totalCapacity > 0
+      ? `Shelter pressure uses manually recorded occupancy (${ctx.totalOccupied} of ${ctx.totalCapacity}); it is only as current as the last staff update.`
+      : 'No evacuation center capacity is recorded, so shelter pressure is estimated at its minimum.'
+  );
+  notes.push(`Incident load uses ${ctx.ongoingIncidentsCount} open incident report(s) in the system.`);
+  return notes;
 }
 
 /**
@@ -172,7 +196,7 @@ function computeWeightedProfile(criteria, ctx) {
  * @param {ReturnType<typeof computeWeightedProfile>} baseline
  */
 async function tryGeminiSynthesis(criteria, ctx, baseline) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = GEMINI_API_KEY;
   if (!apiKey) return null;
 
   const prompt = [
@@ -247,8 +271,10 @@ export async function runHybridRiskAssessment(rawInput, snap) {
     level: baseline.level,
     color: baseline.color,
     score: baseline.score,
-    confidence: baseline.confidence,
     factors: baseline.factors,
+    dataNotes: baseline.dataNotes,
+    // true when the summary and recommendations were written by Gemini; the page labels them for official review
+    aiGenerated: Boolean(gemini),
     narrative: gemini?.summary ?? baseline.narrative,
     recommendations: gemini?.recommendations ?? baseline.recommendations,
     generatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC'

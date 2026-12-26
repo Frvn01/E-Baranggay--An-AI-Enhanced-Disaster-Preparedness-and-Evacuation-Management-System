@@ -2,6 +2,7 @@
 <script>
   import Icon from '#lib/components/ui/Icon.svelte';
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
+  import { centerStatus } from '#lib/constants.js';
   import BarangayMap from '#lib/components/features/BarangayMap.svelte';
 
   /** @type {{ data: import('./$types').PageData }} */
@@ -207,8 +208,9 @@
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 stagger">
     {#each data.centers as center}
-      {@const statusColor = center.status === 'open' ? '#2D6A4F' : center.status === 'partial' ? '#996300' : '#B91C1C'}
-      {@const statusBg = center.status === 'open' ? '#ECFDF5' : center.status === 'partial' ? '#FFFBEB' : '#FFF1F2'}
+      {@const cs = centerStatus(center.status)}
+      {@const statusColor = cs.color}
+      {@const statusBg = cs.bg}
       <a
         href="/evacuation-centers/{center.id}"
         class="animate-fade-up block p-5 bg-white rounded-2xl border border-[#DEE2E6] hover:border-[#1D3557] transition-colors group"
@@ -216,7 +218,7 @@
         <div class="flex items-start justify-between gap-2 mb-3">
           <span class="font-mono text-xs text-[#495057]">{center.id}</span>
           <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md capitalize" style="background: {statusBg}; color: {statusColor};">
-            {center.status}
+            {cs.label}
           </span>
         </div>
         <h3 class="font-semibold text-sm text-[#0D1117] group-hover:text-[#1D3557] text-balance mb-1">{center.name}</h3>

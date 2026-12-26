@@ -5,7 +5,9 @@
 
   let pct = $derived(capacity > 0 ? Math.min(100, Math.round((current / capacity) * 100)) : 0);
   let barColor = $derived(
-    status === 'full' || pct >= 90
+    status === 'closed'
+      ? '#868E96'
+      : status === 'full' || pct >= 90
       ? '#E63946'
       : status === 'partial' || pct >= 55
         ? '#D97706'

@@ -1,10 +1,11 @@
 // Admin Announcements Server Load & Actions — admin/official only
 import { fail } from '@sveltejs/kit';
 import { serverDb, sanitizeText } from '#lib/server/db.js';
+import { ANNOUNCEMENT_ZONES } from '#lib/constants.js';
 
 const ANNOUNCEMENT_TYPES = ['typhoon', 'flood', 'storm-surge', 'earthquake', 'landslide', 'fire', 'preparedness'];
 const ANNOUNCEMENT_SEVERITIES = ['high', 'medium', 'low', 'info'];
-const ZONES = ['All Zones', 'Zone A (Manlurip)', 'Zone B (Baybay Coast)', 'Zone C (Cogon)', 'Zone D (Upland)'];
+const ZONES = ANNOUNCEMENT_ZONES;
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {

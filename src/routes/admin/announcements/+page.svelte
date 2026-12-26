@@ -2,6 +2,7 @@
 <script>
   import Icon from '#lib/components/ui/Icon.svelte';
   import { enhance } from '$app/forms';
+  import { ANNOUNCEMENT_ZONES } from '#lib/constants.js';
 
   /** @type {{ data: import('./$types').PageData, form: import('./$types').ActionData }} */
   let { data, form } = $props();
@@ -81,7 +82,7 @@
           name="title"
           type="text"
           required
-          placeholder="e.g., Pre-emptive Evacuation Ordered for Baybay Coast"
+          placeholder="e.g., Pre-emptive Evacuation Ordered for Zone B (Baybay)"
           class="w-full px-3.5 py-2.5 rounded-xl border border-[#DEE2E6] text-sm text-[#0D1117] bg-white focus:border-[#1D3557] outline-none"
         />
       </div>
@@ -111,11 +112,7 @@
         <div>
           <label for="ann-zone" class="block text-sm font-medium text-[#1D3557] mb-1.5">Target Zone</label>
           <select id="ann-zone" name="affectedZones" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DEE2E6] text-sm text-[#0D1117] bg-white">
-            <option value="All Zones">All Zones</option>
-            <option value="Zone A (Manlurip)">Zone A (Manlurip)</option>
-            <option value="Zone B (Baybay Coast)">Zone B (Baybay Coast)</option>
-            <option value="Zone C (Cogon)">Zone C (Cogon)</option>
-            <option value="Zone D (Upland)">Zone D (Upland)</option>
+            {#each ANNOUNCEMENT_ZONES as z}<option value={z}>{z}</option>{/each}
           </select>
         </div>
       </div>

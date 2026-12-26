@@ -1,9 +1,8 @@
 -- E-Baranggay: SAMPLE dataset for Barangay 87 (demo and evaluation only)
--- Source: src/lib/data/mockData.js and src/lib/server/seedData.js
+-- Originally taken from the old in-app mock data (removed in milestone 4); this file is now the only source.
 -- Every row is flagged is_sample = true. Remove them before real residents are added:
 --   delete from residents where is_sample;  (and the same for incidents, announcements, evacuation_centers)
 -- Safe to re-run: every insert uses ON CONFLICT DO NOTHING.
--- Known issue kept for now: announcements use 'Zone B (Baybay Coast)' while residents use 'Zone B (Baybay)'.
 -- The plan unifies these into one zone list in Phase 3.
 
 insert into barangay_config
@@ -40,7 +39,7 @@ insert into announcements
 values
   ('ANN-2026-001', 'Typhoon Signal No. 2 Raised Over Tacloban City — Coastal Watch Active', 'typhoon', 'high',
    'PAGASA has raised Tropical Cyclone Wind Signal No. 2 over Leyte. Residents along Baybay coastal zone and low-lying sections of Manlurip Road in Barangay 87 are advised to finalize 72-hour emergency kits, secure roofs, and prepare for pre-emptive evacuation to Barangay 87 Multi-Purpose Hall.',
-   'Barangay 87 DRRM Office', array['Zone A (Manlurip)','Zone B (Baybay Coast)'], true, '2026-11-28 14:30+08'),
+   'Barangay 87 DRRM Office', array['Zone A (Manlurip)','Zone B (Baybay)'], true, '2026-11-28 14:30+08'),
   ('ANN-2026-002', 'Flood & Drainage Advisory for Manlurip Road and Cogon Junction', 'flood', 'medium',
    'Heavy to intense rainfall is expected over Tacloban City for the next 48 hours. Residents near Cogon Road drainage channels and low-lying interiors should elevate appliances, clear household drains, and monitor barangay advisories for street flooding.',
    'Barangay 87 DRRM Office', array['Zone A (Manlurip)','Zone C (Cogon)'], true, '2026-11-25 09:00+08'),
@@ -49,7 +48,7 @@ values
    'Barangay 87 BDRRMC', array['All Zones'], true, '2026-11-20 08:00+08'),
   ('ANN-2026-004', 'All-Clear Issued: Storm Surge Watch Lifted for San Jose Coastal Strip', 'storm-surge', 'low',
    'The Tacloban City DRRMO has lifted the storm surge watch for Barangay 87 and neighboring Barangay 89 and 90. Evacuated families may return safely after checking electrical lines and home structures.',
-   'Barangay 87 DRRM Office', array['Zone B (Baybay Coast)'], true, '2026-11-15 16:45+08')
+   'Barangay 87 DRRM Office', array['Zone B (Baybay)'], true, '2026-11-15 16:45+08')
 on conflict (id) do nothing;
 
 insert into residents
