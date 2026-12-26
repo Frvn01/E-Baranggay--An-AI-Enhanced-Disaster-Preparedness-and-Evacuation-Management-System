@@ -49,7 +49,7 @@ export const actions = {
     const rateKey = `${getClientAddress()}:${username || 'unknown'}`;
     const rate = checkRateLimit(rateKey);
     if (rate.blocked) {
-      logAudit(username || 'unknown', 'LOGIN_LOCKED', `Rate-limited for ${rate.remainingSeconds}s`);
+      await logAudit(username || 'unknown', 'LOGIN_LOCKED', `Rate-limited for ${rate.remainingSeconds}s`);
       return fail(429, {
         username,
         error: `Too many failed login attempts. Try again in ${rate.remainingSeconds} seconds.`
@@ -63,14 +63,14 @@ export const actions = {
     const user = authenticateUser(username, password);
     if (!user) {
       recordFailedLogin(rateKey);
-      logAudit(username, 'LOGIN_FAILED', `Invalid credentials from ${getClientAddress()}`);
+      await logAudit(username, 'LOGIN_FAILED', `Invalid credentials from ${getClientAddress()}`);
       return fail(401, { username, error: 'Invalid credentials. Access is restricted to authorized Barangay 87 personnel.' });
     }
 
     clearFailedLogins(rateKey);
     const isHttps = url.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
     setSessionCookie(cookies, user, isHttps);
-    logAudit(user.username, 'LOGIN_SUCCESS', `Signed in as ${user.role}`);
+    await logAudit(user.username, 'LOGIN_SUCCESS', `Signed in as ${user.role}`);
     throw redirect(303, next);
   }
 };

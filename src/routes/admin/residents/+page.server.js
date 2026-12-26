@@ -7,7 +7,7 @@ const ZONES = ['Zone A (Manlurip)', 'Zone B (Baybay)', 'Zone C (Cogon)', 'Zone D
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
-  const snap = serverDb.getAdminSnapshot();
+  const snap = await serverDb.getAdminSnapshot();
   return {
     user: locals.user,
     residents: snap.residents,
@@ -34,7 +34,7 @@ export const actions = {
     if (!ZONES.includes(zone)) return fail(400, { addError: 'Invalid zone.' });
     if (!address) return fail(400, { addError: 'Address is required.' });
 
-    serverDb.addResident({ name, zone, address, householdSize, phone, vulnerable }, actor);
+    await serverDb.addResident({ name, zone, address, householdSize, phone, vulnerable }, actor);
     return { addSuccess: true };
   },
 
@@ -49,7 +49,7 @@ export const actions = {
     if (!id) return fail(400, { statusError: 'Missing resident ID.' });
     if (!VALID_STATUSES.includes(status)) return fail(400, { statusError: 'Invalid status.' });
 
-    serverDb.updateResidentStatus(id, /** @type {'home'|'evacuated'|'unaccounted'} */ (status), centerId, actor);
+    await serverDb.updateResidentStatus(id, /** @type {'home'|'evacuated'|'unaccounted'} */ (status), centerId, actor);
     return { statusSuccess: true };
   }
 };

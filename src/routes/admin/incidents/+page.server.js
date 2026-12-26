@@ -4,7 +4,7 @@ import { serverDb, sanitizeText } from '#lib/server/db.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
-  const snap = serverDb.getAdminSnapshot();
+  const snap = await serverDb.getAdminSnapshot();
   return {
     user: locals.user,
     incidents: snap.incidents
@@ -18,7 +18,7 @@ export const actions = {
     const fd = await request.formData();
     const id = sanitizeText(fd.get('id'), 25);
     if (!id) return fail(400, { error: 'Missing incident ID.' });
-    serverDb.resolveIncident(id, actor);
+    await serverDb.resolveIncident(id, actor);
     return { success: true };
   }
 };

@@ -3,7 +3,7 @@ import { serverDb } from '#lib/server/db.js';
 
 /** @type {import('./$types').LayoutServerLoad} */
 export async function load({ locals }) {
-  const pub = serverDb.getPublicData();
+  const pub = await serverDb.getPublicData();
   return {
     config: pub.config,
     announcements: pub.announcements,

@@ -5,7 +5,7 @@ import { updateAccountPassword, isUsingDefaultSecurityConfig } from '#lib/server
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
-  const snap = serverDb.getAdminSnapshot();
+  const snap = await serverDb.getAdminSnapshot();
   return {
     user: locals.user,
     config: snap.config,
@@ -42,7 +42,7 @@ export const actions = {
       return fail(400, { configError: 'Barangay, municipality, and province are required.' });
     }
 
-    serverDb.updateConfig(
+    await serverDb.updateConfig(
       {
         barangayName,
         municipality,
@@ -76,7 +76,7 @@ export const actions = {
 
     const ok = updateAccountPassword(targetUser, newPassword);
     if (!ok) return fail(400, { pwError: 'Account not found.' });
-    logAudit(locals.user.username, 'UPDATE_PASSWORD', `Updated credential hash for ${targetUser}`);
+    await logAudit(locals.user.username, 'UPDATE_PASSWORD', `Updated credential hash for ${targetUser}`);
     return { pwSuccess: true, pwTarget: targetUser };
   },
 
@@ -84,7 +84,11 @@ export const actions = {
     if (locals.user?.role !== 'admin') {
       return fail(403, { configError: 'Only the system administrator can reset data.' });
     }
-    serverDb.resetDemoData(locals.user.username);
+    try {
+      await serverDb.resetDemoData(locals.user.username);
+    } catch (err) {
+      return fail(409, { configError: err instanceof Error ? err.message : 'Reset is not available.' });
+    }
     return { resetSuccess: true };
   }
 };

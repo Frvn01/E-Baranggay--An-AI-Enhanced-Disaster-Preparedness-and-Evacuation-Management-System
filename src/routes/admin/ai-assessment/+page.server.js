@@ -4,7 +4,7 @@ import { buildLiveContext, runHybridRiskAssessment } from '#lib/server/riskEngin
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
-  const snap = serverDb.getAdminSnapshot();
+  const snap = await serverDb.getAdminSnapshot();
   return {
     user: locals.user,
     config: snap.config,
@@ -27,11 +27,11 @@ export const actions = {
       infrastructureCondition: fd.get('infrastructureCondition')
     };
 
-    const snap = serverDb.getAdminSnapshot();
+    const snap = await serverDb.getAdminSnapshot();
     const assessment = await runHybridRiskAssessment(rawInput, snap);
     const actor = locals.user?.username ?? 'unknown';
 
-    logAudit(
+    await logAudit(
       actor,
       'AI_ASSESSMENT',
       `${assessment.criteria.hazardType} risk computed: ${assessment.score}% (${assessment.level}) via ${assessment.engineMode}`

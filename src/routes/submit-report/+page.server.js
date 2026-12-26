@@ -12,7 +12,7 @@ const ALLOWED_SEVERITIES = new Set(['low', 'medium', 'high']);
 export const actions = {
   default: async ({ request, getClientAddress }) => {
     const ip = getClientAddress();
-    if (!checkReportRateLimit(ip)) {
+    if (!(await checkReportRateLimit(ip))) {
       return fail(429, {
         error: 'Too many reports submitted from this connection. Please wait a few minutes or call 911 for urgent help.'
       });
@@ -42,7 +42,7 @@ export const actions = {
       return fail(400, { error: 'Please enter your name or choose anonymous submission.' });
     }
 
-    const created = serverDb.addIncident({
+    const created = await serverDb.addIncident({
       type,
       location,
       severity,

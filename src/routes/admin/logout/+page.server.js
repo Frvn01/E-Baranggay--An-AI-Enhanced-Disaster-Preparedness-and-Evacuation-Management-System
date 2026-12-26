@@ -7,7 +7,7 @@ import { logAudit } from '#lib/server/db.js';
 export const actions = {
   default: async ({ cookies, locals }) => {
     if (locals.user) {
-      logAudit(locals.user.username, 'LOGOUT', 'Signed out of admin operations desk');
+      await logAudit(locals.user.username, 'LOGOUT', 'Signed out of admin operations desk');
     }
     clearSessionCookie(cookies);
     throw redirect(303, '/admin/login');

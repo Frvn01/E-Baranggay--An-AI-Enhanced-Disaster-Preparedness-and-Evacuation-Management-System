@@ -4,7 +4,7 @@ import { serverDb, sanitizeText } from '#lib/server/db.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
-  const snap = serverDb.getAdminSnapshot();
+  const snap = await serverDb.getAdminSnapshot();
   return {
     user: locals.user,
     centers: snap.centers
@@ -21,7 +21,7 @@ export const actions = {
     const delta = isNaN(deltaRaw) ? 0 : Math.max(-50, Math.min(50, deltaRaw));
 
     if (!id) return fail(400, { error: 'Missing center ID.' });
-    serverDb.adjustCenterOccupancy(id, delta, actor);
+    await serverDb.adjustCenterOccupancy(id, delta, actor);
     return { success: true };
   }
 };

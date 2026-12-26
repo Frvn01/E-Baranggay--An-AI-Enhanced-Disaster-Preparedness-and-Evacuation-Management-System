@@ -8,7 +8,7 @@ const ZONES = ['All Zones', 'Zone A (Manlurip)', 'Zone B (Baybay Coast)', 'Zone 
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
-  const snap = serverDb.getAdminSnapshot();
+  const snap = await serverDb.getAdminSnapshot();
   return {
     user: locals.user,
     announcements: snap.announcements
@@ -39,7 +39,7 @@ export const actions = {
     if (!content) return fail(400, { addError: 'Content is required.' });
     if (affectedZones.length === 0) return fail(400, { addError: 'Select at least one affected zone.' });
 
-    serverDb.addAnnouncement({ title, type, severity, content, affectedZones }, actor);
+    await serverDb.addAnnouncement({ title, type, severity, content, affectedZones }, actor);
     return { addSuccess: true };
   },
 
@@ -51,7 +51,7 @@ export const actions = {
     const fd = await request.formData();
     const id = sanitizeText(fd.get('id'), 30);
     if (!id) return fail(400, { deleteError: 'Missing ID.' });
-    serverDb.deleteAnnouncement(id, actor);
+    await serverDb.deleteAnnouncement(id, actor);
     return { deleteSuccess: true };
   }
 };

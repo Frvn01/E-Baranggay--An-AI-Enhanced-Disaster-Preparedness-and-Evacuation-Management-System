@@ -5,7 +5,7 @@ import { serverDb } from '#lib/server/db.js';
 export async function load({ locals }) {
   // locals.user is already populated by hooks.server.js
   // provide config for sidebar barangay name
-  const pub = serverDb.getPublicData();
+  const pub = await serverDb.getPublicData();
   return {
     user: locals.user,
     config: pub.config
