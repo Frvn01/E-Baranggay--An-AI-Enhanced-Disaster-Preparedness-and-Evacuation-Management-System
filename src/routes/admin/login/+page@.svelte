@@ -4,7 +4,7 @@
   import { enhance } from '$app/forms';
   import Icon from '#lib/components/ui/Icon.svelte';
 
-  /** @type {{ data: { next: string, isDev: boolean, devAccounts: Array<{ username: string, password: string, role: string }> | null }, form: { error?: string, username?: string } | null }} */
+  /** @type {{ data: { next: string }, form: { error?: string, username?: string } | null }} */
   let { data, form } = $props();
 
   let loading = $state(false);
@@ -54,7 +54,7 @@
             required
             autocomplete="username"
             value={form?.username ?? ''}
-            placeholder="e.g., admin87"
+            placeholder="Your staff username"
             class="w-full px-3.5 py-2.5 rounded-xl border border-[#DEE2E6] text-sm text-[#0D1117] bg-white focus:border-[#1D3557] outline-none"
           />
         </div>
@@ -80,14 +80,7 @@
         </button>
       </form>
 
-      {#if data.isDev && data.devAccounts}
-        <div class="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#DEE2E6] text-xs text-[#495057] space-y-1">
-          <p class="font-semibold text-[#0D1117]">Local Evaluation Accounts (configure via .env before deploy):</p>
-          {#each data.devAccounts as acc}
-            <p><span class="font-mono text-[#1D3557]">{acc.username}</span> / <span class="font-mono">{acc.password}</span> ({acc.role})</p>
-          {/each}
-        </div>
-      {/if}
+      <p class="text-xs text-[#495057] text-center">Forgot your password? Ask the barangay system administrator to reset it.</p>
     </div>
 
     <div class="text-center">

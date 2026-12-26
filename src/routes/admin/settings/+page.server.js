@@ -1,16 +1,17 @@
 // Admin Settings Server Load & Actions — Admin ONLY (enforced by hooks.server.js + explicit action checks)
 import { fail } from '@sveltejs/kit';
 import { serverDb, sanitizeText, logAudit } from '#lib/server/db.js';
-import { updateAccountPassword, isUsingDefaultSecurityConfig } from '#lib/server/auth.js';
+import { MIN_PASSWORD_LENGTH, getSecurityStatus, listStaff, updateAccountPassword } from '#lib/server/auth.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
-  const snap = await serverDb.getAdminSnapshot();
+  const [snap, staff] = await Promise.all([serverDb.getAdminSnapshot(), listStaff()]);
   return {
     user: locals.user,
     config: snap.config,
     auditLogs: snap.auditLogs,
-    securityStatus: isUsingDefaultSecurityConfig()
+    staff,
+    securityStatus: getSecurityStatus()
   };
 }
 
@@ -67,16 +68,17 @@ export const actions = {
     const targetUser = sanitizeText(fd.get('targetUser'), 40).toLowerCase();
     const newPassword = typeof fd.get('newPassword') === 'string' ? String(fd.get('newPassword')).slice(0, 128) : '';
 
-    if (!['admin87', 'official87', 'bhert87'].includes(targetUser)) {
+    const staff = await listStaff();
+    if (!staff.some((s) => s.username === targetUser)) {
       return fail(400, { pwError: 'Invalid target account.' });
     }
-    if (!newPassword || newPassword.length < 10) {
-      return fail(400, { pwError: 'Password must be at least 10 characters.' });
+    if (!newPassword || newPassword.length < MIN_PASSWORD_LENGTH) {
+      return fail(400, { pwError: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` });
     }
 
-    const ok = updateAccountPassword(targetUser, newPassword);
-    if (!ok) return fail(400, { pwError: 'Account not found.' });
-    await logAudit(locals.user.username, 'UPDATE_PASSWORD', `Updated credential hash for ${targetUser}`);
+    const result = await updateAccountPassword(targetUser, newPassword);
+    if (!result.ok) return fail(400, { pwError: result.reason });
+    await logAudit(locals.user.username, 'UPDATE_PASSWORD', `Set a new password for ${targetUser}`);
     return { pwSuccess: true, pwTarget: targetUser };
   },
 

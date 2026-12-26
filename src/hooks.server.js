@@ -2,17 +2,26 @@
 import { error, redirect } from '@sveltejs/kit';
 import {
   SESSION_COOKIE_NAME,
+  clearSessionCookie,
   isAuthorizedForPath,
+  refreshSessionUser,
   verifySessionToken
 } from '#lib/server/auth.js';
 
 /** @type {import('@sveltejs/kit/hooks').Handle} */
 export async function handle({ event, resolve }) {
-  const token = event.cookies.get(SESSION_COOKIE_NAME);
-  const user = verifySessionToken(token);
-  event.locals.user = user;
-
   const { pathname } = event.url;
+  const token = event.cookies.get(SESSION_COOKIE_NAME);
+  let user = verifySessionToken(token);
+
+  // On admin pages, re-read the account so a deactivated staff member or a changed role applies immediately.
+  if (user && pathname.startsWith('/admin')) {
+    user = await refreshSessionUser(user);
+    if (!user) clearSessionCookie(event.cookies);
+  } else if (!user && token) {
+    clearSessionCookie(event.cookies); // expired, tampered, or from the old shared accounts
+  }
+  event.locals.user = user;
 
   // Protect every /admin route (except /admin/login and /admin/logout)
   if (pathname.startsWith('/admin') && pathname !== '/admin/login' && pathname !== '/admin/logout') {

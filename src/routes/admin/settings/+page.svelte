@@ -25,17 +25,12 @@
     {/if}
   </div>
 
-  {#if data.securityStatus.missingSecret || data.securityStatus.usingDefaultPasswords}
+  {#if data.securityStatus.missingSecret}
     <div class="p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-3">
       <Icon name="alert" class="w-5 h-5 text-[#996300] shrink-0 mt-0.5" />
       <div class="text-xs text-[#996300] leading-relaxed">
         <strong class="text-[#0D1117] block mb-0.5">Production Environment Reminder:</strong>
-        {#if data.securityStatus.missingSecret}
-          <span class="block">• <code class="font-mono">AUTH_SECRET</code> is not set (using ephemeral session key; sessions reset on server restart).</span>
-        {/if}
-        {#if data.securityStatus.usingDefaultPasswords}
-          <span class="block">• Default evaluation passwords are active. Set <code class="font-mono">ADMIN_PASSWORD</code>, <code class="font-mono">OFFICIAL_PASSWORD</code>, and <code class="font-mono">BHERT_PASSWORD</code> in <code class="font-mono">.env</code> before deployment.</span>
-        {/if}
+        <span class="block">• <code class="font-mono">AUTH_SECRET</code> is not set (using a temporary session key; everyone is signed out when the server restarts). Set it before deploying.</span>
       </div>
     </div>
   {/if}
@@ -111,7 +106,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="font-bold text-[#1D3557]">Staff Access Password Rotation</h2>
-        <p class="text-xs text-[#495057] mt-0.5">Update scrypt password hash for an authorized staff role (runtime rotation).</p>
+        <p class="text-xs text-[#495057] mt-0.5">Set a new password for a staff member's own account (stored by Supabase Auth).</p>
       </div>
       {#if form?.pwSuccess}
         <span class="animate-check text-xs font-semibold px-2.5 py-1 rounded-md bg-[#ECFDF5] text-[#1B4332]">
@@ -126,9 +121,9 @@
       <div>
         <label for="pw-user" class="block text-sm font-medium text-[#1D3557] mb-1.5">Staff Account</label>
         <select id="pw-user" name="targetUser" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DEE2E6] text-sm bg-white text-[#0D1117]">
-          <option value="admin87">admin87 (Administrator)</option>
-          <option value="official87">official87 (BDRRMC Official)</option>
-          <option value="bhert87">bhert87 (BHERT Responder)</option>
+          {#each data.staff as s}
+            <option value={s.username}>{s.username} · {s.displayName} ({s.role}){s.isActive ? '' : ' — inactive'}</option>
+          {/each}
         </select>
       </div>
       <div>

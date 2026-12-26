@@ -1,6 +1,5 @@
-// Admin Login Server Load & Action (rate-limited, timing-safe, open-redirect safe)
+// Admin Login Server Load & Action (Supabase Auth, database-backed lockout, open-redirect safe)
 import { fail, redirect } from '@sveltejs/kit';
-import { dev } from '$app/env';
 import {
   authenticateUser,
   checkRateLimit,
@@ -23,17 +22,8 @@ export async function load({ locals, url }) {
   if (locals.user) {
     throw redirect(303, safeRedirectTarget(url.searchParams.get('next')));
   }
-  const devAccounts = dev
-    ? [
-        { username: 'admin87', password: process.env.ADMIN_PASSWORD || 'Brgy87!Admin2026', role: 'Full Admin' },
-        { username: 'official87', password: process.env.OFFICIAL_PASSWORD || 'Brgy87!Official2026', role: 'BDRRMC Official' },
-        { username: 'bhert87', password: process.env.BHERT_PASSWORD || 'Brgy87!Bhert2026', role: 'BHERT Responder' }
-      ]
-    : null;
   return {
-    next: safeRedirectTarget(url.searchParams.get('next')),
-    isDev: dev,
-    devAccounts
+    next: safeRedirectTarget(url.searchParams.get('next'))
   };
 }
 
@@ -47,7 +37,7 @@ export const actions = {
     const next = safeRedirectTarget(sanitizeText(fd.get('next'), 120) || url.searchParams.get('next'));
 
     const rateKey = `${getClientAddress()}:${username || 'unknown'}`;
-    const rate = checkRateLimit(rateKey);
+    const rate = await checkRateLimit(rateKey);
     if (rate.blocked) {
       await logAudit(username || 'unknown', 'LOGIN_LOCKED', `Rate-limited for ${rate.remainingSeconds}s`);
       return fail(429, {
@@ -60,14 +50,14 @@ export const actions = {
       return fail(400, { username, error: 'Username and password are required.' });
     }
 
-    const user = authenticateUser(username, password);
+    const user = await authenticateUser(username, password);
     if (!user) {
-      recordFailedLogin(rateKey);
+      await recordFailedLogin(rateKey);
       await logAudit(username, 'LOGIN_FAILED', `Invalid credentials from ${getClientAddress()}`);
       return fail(401, { username, error: 'Invalid credentials. Access is restricted to authorized Barangay 87 personnel.' });
     }
 
-    clearFailedLogins(rateKey);
+    await clearFailedLogins(rateKey);
     const isHttps = url.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
     setSessionCookie(cookies, user, isHttps);
     await logAudit(user.username, 'LOGIN_SUCCESS', `Signed in as ${user.role}`);
