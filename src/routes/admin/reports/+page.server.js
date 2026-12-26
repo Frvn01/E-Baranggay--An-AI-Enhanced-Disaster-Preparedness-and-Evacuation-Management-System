@@ -1,5 +1,6 @@
-// Admin Reports Server Load — admin/official only
-import { serverDb, safeCsvCell } from '#lib/server/db.js';
+// Admin Reports Server Load — admin/official only.
+// Sends only counts and the center table to the browser; resident details are exported by ./export (audited).
+import { serverDb } from '#lib/server/db.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ locals }) {
@@ -8,8 +9,11 @@ export async function load({ locals }) {
     user: locals.user,
     config: snap.config,
     centers: snap.centers,
-    residents: snap.residents,
-    incidents: snap.incidents,
-    announcements: snap.announcements
+    counts: {
+      households: snap.residents.length,
+      evacuated: snap.residents.filter((r) => r.status === 'evacuated').length,
+      incidents: snap.incidents.length,
+      resolvedIncidents: snap.incidents.filter((i) => i.status === 'resolved').length
+    }
   };
 }

@@ -1,6 +1,6 @@
-// Public Incident Report Submission Server Action (validated + rate-limited)
+// Public Incident Report Submission Server Action (validated, spam-trapped and rate-limited)
 import { fail } from '@sveltejs/kit';
-import { checkReportRateLimit, sanitizeText, serverDb } from '#lib/server/db.js';
+import { checkReportRateLimit, logAuditThrottled, sanitizeText, serverDb } from '#lib/server/db.js';
 
 const ALLOWED_TYPES = new Set([
   'Flooding', 'Storm Surge', 'Fire', 'Power Outage',
@@ -12,13 +12,21 @@ const ALLOWED_SEVERITIES = new Set(['low', 'medium', 'high']);
 export const actions = {
   default: async ({ request, getClientAddress }) => {
     const ip = getClientAddress();
+    const fd = await request.formData();
+
+    // Spam trap: people never see the "website" field. If it is filled in, pretend success and save nothing,
+    // so the bot gets no signal to adapt to.
+    if (sanitizeText(fd.get('website'), 200)) {
+      await logAuditThrottled('public-portal', 'SPAM_BLOCKED', 'Dropped an automated report submission (spam trap)', 10 * 60 * 1000);
+      return { success: true, incidentId: 'Received' };
+    }
+
     if (!(await checkReportRateLimit(ip))) {
       return fail(429, {
         error: 'Too many reports submitted from this connection. Please wait a few minutes or call 911 for urgent help.'
       });
     }
 
-    const fd = await request.formData();
     const anonymous = fd.get('anonymous') === 'on';
     const name = anonymous ? 'Anonymous' : sanitizeText(fd.get('name'), 80);
     const type = sanitizeText(fd.get('type'), 40);

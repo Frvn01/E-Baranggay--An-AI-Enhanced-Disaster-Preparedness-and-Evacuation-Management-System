@@ -37,6 +37,7 @@
           <li><a href="/evacuation-routes" class="hover:text-[#1D3557] transition-colors">Evacuation Routes &amp; Map</a></li>
           <li><a href="/preparedness" class="hover:text-[#1D3557] transition-colors">6-Hazard Preparedness Guides</a></li>
           <li><a href="/about" class="hover:text-[#1D3557] transition-colors">System &amp; Research Context</a></li>
+          <li><a href="/privacy" class="hover:text-[#1D3557] transition-colors">Privacy Notice</a></li>
         </ul>
       </div>
 

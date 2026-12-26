@@ -25,3 +25,6 @@ vite.config.ts.timestamp-*
 
 .vercel
 .env*
+
+# Database backups (contain personal data)
+/backups

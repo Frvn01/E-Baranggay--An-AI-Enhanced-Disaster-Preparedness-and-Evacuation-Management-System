@@ -114,31 +114,28 @@
       </div>
 
       {#if !anonymous}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="rep-name" class="block text-sm font-medium text-[#1D3557] mb-1.5">Full Name</label>
-            <input
-              id="rep-name"
-              name="name"
-              type="text"
-              bind:value={name}
-              required={!anonymous}
-              placeholder="Juan Dela Cruz"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-[#DEE2E6] text-sm text-[#0D1117] bg-white focus:border-[#1D3557] outline-none"
-            />
-          </div>
-          <div>
-            <label for="rep-phone" class="block text-sm font-medium text-[#1D3557] mb-1.5">Mobile Number</label>
-            <input
-              id="rep-phone"
-              name="phone"
-              type="tel"
-              placeholder="0917-000-0000"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-[#DEE2E6] text-sm text-[#0D1117] bg-white focus:border-[#1D3557] outline-none tabular"
-            />
-          </div>
+        <div>
+          <label for="rep-name" class="block text-sm font-medium text-[#1D3557] mb-1.5">Full Name</label>
+          <input
+            id="rep-name"
+            name="name"
+            type="text"
+            bind:value={name}
+            required={!anonymous}
+            placeholder="Juan Dela Cruz"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DEE2E6] text-sm text-[#0D1117] bg-white focus:border-[#1D3557] outline-none"
+          />
+          <p class="text-xs text-[#495057] mt-1">
+            Your name is seen only by barangay staff. See the <a href="/privacy" class="font-semibold text-[#1D3557] underline">privacy notice</a>.
+          </p>
         </div>
       {/if}
+
+      <!-- Spam trap: hidden from people and screen readers; automated bots tend to fill it in. -->
+      <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+        <label for="rep-website">Website</label>
+        <input id="rep-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
 
       <fieldset>
         <legend class="block text-sm font-medium text-[#1D3557] mb-2">

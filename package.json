@@ -15,7 +15,10 @@
 		"check": "node ./node_modules/@sveltejs/kit/svelte-kit.js sync && node ./node_modules/svelte-check/bin/svelte-check --tsconfig ./jsconfig.json",
 		"check:watch": "node ./node_modules/@sveltejs/kit/svelte-kit.js sync && node ./node_modules/svelte-check/bin/svelte-check --tsconfig ./jsconfig.json --watch",
 		"lint": "node ./node_modules/prettier/bin/prettier.cjs --check .",
-		"format": "node ./node_modules/prettier/bin/prettier.cjs --write ."
+		"format": "node ./node_modules/prettier/bin/prettier.cjs --write .",
+		"staff:create": "node scripts/create-staff-account.js",
+		"backup": "node scripts/backup-data.js",
+		"restore": "node scripts/restore-data.js"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-vercel": "^7.0.5",

@@ -189,7 +189,11 @@ function toResident(r) {
     center: r.center_id,
     phone: r.phone ?? '',
     vulnerable: r.vulnerable,
-    isSample: r.is_sample
+    isSample: r.is_sample,
+    isActive: r.is_active,
+    consentGivenAt: r.consent_given_at ? manilaParts(r.consent_given_at).date : null,
+    updatedBy: r.updated_by ?? null,
+    updatedAt: r.updated_at ? `${manilaParts(r.updated_at).date} ${manilaParts(r.updated_at).time}` : null
   };
 }
 
@@ -269,6 +273,24 @@ export async function logAudit(actor, action, detail) {
       .from('audit_logs')
       .insert({ actor, action, detail: detail.slice(0, 180) });
     if (error) console.error(`[audit] failed to record ${action}: ${error.message}`);
+  } catch (err) {
+    console.error(`[audit] failed to record ${action}:`, err);
+  }
+}
+
+/**
+ * Record an audit entry at most once per actor per window (default 30 minutes).
+ * Used for page views, which reload after every form submission and would otherwise flood the log.
+ * @param {string} actor @param {string} action @param {string} detail @param {number} [windowMs]
+ */
+export async function logAuditThrottled(actor, action, detail, windowMs = 30 * 60 * 1000) {
+  try {
+    const sb = getSupabase();
+    const bucket = `audit:${action}:${actor}`;
+    const { data } = await sb.from('rate_limits').select('window_start').eq('bucket', bucket).maybeSingle();
+    if (data && Date.now() - new Date(data.window_start).getTime() < windowMs) return;
+    await sb.from('rate_limits').upsert({ bucket, hits: 1, window_start: new Date().toISOString(), locked_until: null });
+    await logAudit(actor, action, detail);
   } catch (err) {
     console.error(`[audit] failed to record ${action}:`, err);
   }
@@ -453,8 +475,29 @@ export const serverDb = {
     await logAudit(actor, 'UPDATE_RESIDENT', `Set ${id} status to ${status}`);
   },
 
-  /** @param {{ name: string, zone: string, address: string, householdSize: number, phone: string, vulnerable: boolean }} draft @param {string} actor */
+  /**
+   * Residents for the registry page. Deactivated records are included only when asked for.
+   * @param {{ includeInactive?: boolean }} [opts]
+   */
+  async listResidents(opts = {}) {
+    let query = getSupabase().from('residents').select('*');
+    if (!opts.includeInactive) query = query.eq('is_active', true);
+    const rows = mustList(
+      await query.order('is_active', { ascending: false }).order('created_at', { ascending: false }).order('id'),
+      'reading residents'
+    );
+    return rows.map(toResident);
+  },
+
+  /**
+   * Register a household. Consent is required: the caller must confirm the household head agreed
+   * to the privacy notice, and the date is stored with the record.
+   * @param {{ name: string, zone: string, address: string, householdSize: number, phone: string, vulnerable: boolean, consentGiven: boolean }} draft
+   * @param {string} actor
+   */
   async addResident(draft, actor) {
+    if (!draft.consentGiven) throw new Error('Consent is required before a household can be registered.');
+    const now = new Date().toISOString();
     const row = await insertWithNextId('residents', 'RES-', 3, (id) => ({
       id,
       name: draft.name,
@@ -464,12 +507,78 @@ export const serverDb = {
       phone: draft.phone,
       vulnerable: draft.vulnerable,
       status: 'home',
+      consent_given_at: now,
       created_by: actor,
       updated_by: actor
     }));
     const item = toResident(row);
-    await logAudit(actor, 'ADD_RESIDENT', `Registered household ${item.id} (${item.zone})`);
+    await logAudit(actor, 'ADD_RESIDENT', `Registered household ${item.id} (${item.zone}) with consent`);
     return item;
+  },
+
+  /**
+   * Correct a household's details. The audit entry lists which fields changed, never their values.
+   * @param {string} id
+   * @param {{ name: string, zone: string, address: string, householdSize: number, phone: string, vulnerable: boolean }} patch
+   * @param {string} actor
+   * @returns {Promise<boolean>} false if no such record
+   */
+  async updateResident(id, patch, actor) {
+    const sb = getSupabase();
+    const before = must(await sb.from('residents').select('*').eq('id', id).maybeSingle(), 'reading resident');
+    if (!before) return false;
+    /** @type {Record<string, unknown>} */
+    const next = {
+      name: patch.name,
+      zone: patch.zone,
+      address: patch.address,
+      household_size: patch.householdSize,
+      phone: patch.phone,
+      vulnerable: patch.vulnerable
+    };
+    const changed = Object.keys(next).filter((k) => before[k] !== next[k]);
+    if (changed.length === 0) return true;
+    must(
+      await sb.from('residents').update({ ...next, updated_by: actor, updated_at: new Date().toISOString() }).eq('id', id),
+      'updating resident'
+    );
+    await logAudit(actor, 'EDIT_RESIDENT', `Edited ${id}: ${changed.join(', ')}`);
+    return true;
+  },
+
+  /**
+   * Deactivate (hide from lists, counts and AI context) or reactivate a household record.
+   * @param {string} id @param {boolean} active @param {string} actor
+   * @returns {Promise<boolean>} false if no such record
+   */
+  async setResidentActive(id, active, actor) {
+    const result = must(
+      await getSupabase()
+        .from('residents')
+        .update({ is_active: active, updated_by: actor, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select('id'),
+      active ? 'reactivating resident' : 'deactivating resident'
+    );
+    if (!result || result.length === 0) return false;
+    await logAudit(actor, active ? 'REACTIVATE_RESIDENT' : 'DEACTIVATE_RESIDENT', `${active ? 'Reactivated' : 'Deactivated'} ${id}`);
+    return true;
+  },
+
+  /**
+   * Permanently erase a household record (for example, on the resident's request under RA 10173).
+   * The audit entry keeps only the record id, not the person's details.
+   * @param {string} id @param {string} actor
+   * @returns {Promise<boolean>} false if no such record
+   */
+  async deleteResident(id, actor) {
+    const result = must(
+      await getSupabase().from('residents').delete().eq('id', id).select('id'),
+      'deleting resident'
+    );
+    if (!result || result.length === 0) return false;
+    await logAudit(actor, 'DELETE_RESIDENT', `Permanently deleted household record ${id}`);
+    return true;
   },
 
   /** @param {{ type: string, location: string, severity: string, description: string, reportedBy: string }} draft */

@@ -17,51 +17,17 @@
     { id: 'comprehensive', label: 'Comprehensive BDRRMC Report', desc: 'Combined summary of shelters, residents, alerts, and incidents' }
   ];
 
-  /**
-   * Neutralize spreadsheet formula injection (CWE-1236)
-   * @param {string | number | boolean | null | undefined} val
-   */
-  function safeCsvCell(val) {
-    const raw = String(val ?? '').replace(/\r?\n/g, ' ');
-    const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-    return `"${neutralized.replace(/"/g, '""')}"`;
-  }
-
+  // The CSV is built on the server (./export), which records every export in the audit log.
   function exportCsv() {
     generating = true;
-    /** @type {Array<Array<string | number>>} */
-    let rows = [];
-    const dateStamp = new Date().toISOString().slice(0, 10);
-
-    if (reportType === 'evacuation') {
-      rows = [
-        ['ID', 'Name', 'Zone', 'Address', 'HouseholdSize', 'Status', 'Center', 'Vulnerable'],
-        ...data.residents.map(r => [r.id, r.name, r.zone, r.address, r.householdSize, r.status, r.center ?? '', r.vulnerable ? 'Yes' : 'No'])
-      ];
-    } else if (reportType === 'incidents') {
-      rows = [
-        ['ID', 'Type', 'Location', 'Severity', 'Status', 'Date', 'Time', 'ReportedBy'],
-        ...data.incidents.map(i => [i.id, i.type, i.location, i.severity, i.status, i.date, i.time, i.reportedBy])
-      ];
-    } else {
-      rows = [
-        ['CenterID', 'CenterName', 'Address', 'Capacity', 'Occupied', 'Available', 'Status'],
-        ...data.centers.map(c => [c.id, c.name, c.address, c.capacity, c.current, c.capacity - c.current, c.status])
-      ];
-    }
-
-    const csv = rows.map(r => r.map(safeCsvCell).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = url;
-    link.download = `ebarangay-${reportType}-${dateStamp}.csv`;
+    link.href = `/admin/reports/export?type=${encodeURIComponent(reportType)}`;
+    link.download = '';
     link.click();
-    URL.revokeObjectURL(url);
-
     generating = false;
-    generatedMsg = `Downloaded ebarangay-${reportType}-${dateStamp}.csv`;
-    setTimeout(() => generatedMsg = '', 3500);
+    const includesResidents = reportType === 'evacuation' || reportType === 'comprehensive';
+    generatedMsg = `Downloading ${reportType} report${includesResidents ? ' (this export is recorded in the audit log)' : ''}`;
+    setTimeout(() => (generatedMsg = ''), 4500);
   }
 
   function printReport() {
@@ -81,10 +47,10 @@
 
   <!-- Summary KPIs -->
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-    <StatCard label="Registered Households" value={data.residents.length} color="#1D3557" />
-    <StatCard label="Evacuated" value={data.residents.filter(r => r.status === 'evacuated').length} color="#2D6A4F" />
+    <StatCard label="Registered Households" value={data.counts.households} color="#1D3557" />
+    <StatCard label="Evacuated" value={data.counts.evacuated} color="#2D6A4F" />
     <StatCard label="Total Shelter Capacity" value={data.centers.reduce((s, c) => s + c.capacity, 0).toLocaleString()} color="#1D3557" />
-    <StatCard label="Field Incidents" value={data.incidents.length} sub="{data.incidents.filter(i => i.status === 'resolved').length} resolved" color="#996300" />
+    <StatCard label="Field Incidents" value={data.counts.incidents} sub="{data.counts.resolvedIncidents} resolved" color="#996300" />
   </div>
 
   <!-- Report Selector -->
