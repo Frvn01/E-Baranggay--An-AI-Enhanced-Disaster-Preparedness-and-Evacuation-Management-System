@@ -1,231 +1,187 @@
-<!-- Homepage: Barangay 87 Disaster Preparedness & Evacuation Hub -->
+<!-- Home: what a resident needs first in an emergency -->
 <script>
   import Icon from '#lib/components/ui/Icon.svelte';
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
-  import { centerStatus } from '#lib/constants.js';
-  import BarangayMap from '#lib/components/features/BarangayMap.svelte';
+  import EvacuationMap from '#lib/components/features/EvacuationMap.svelte';
+  import { centerStatus, alertSeverity } from '#lib/constants.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
 
   let alertDismissed = $state(false);
 
-  let latestAlert = $derived(
-    data.announcements.find(a => a.severity === 'high') ?? data.announcements[0]
-  );
+  let highAlert = $derived(data.announcements.find((a) => a.severity === 'high'));
+  let usableCenters = $derived(data.centers.filter((c) => c.status === 'open' || c.status === 'partial'));
+  let spacesLeft = $derived(usableCenters.reduce((s, c) => s + Math.max(0, c.capacity - c.current), 0));
+  let activeAlertCount = $derived(data.announcements.filter((a) => a.severity === 'high' || a.severity === 'medium').length);
 
-  let totalCapacity = $derived(data.centers.reduce((s, c) => s + c.capacity, 0));
-  let totalOccupied = $derived(data.centers.reduce((s, c) => s + c.current, 0));
-  let openCentersCount = $derived(data.centers.filter(c => c.status === 'open').length);
-  let activeAlertCount = $derived(
-    data.announcements.filter(a => a.severity === 'high' || a.severity === 'medium').length
-  );
+  /** @param {string} n */
+  const tel = (n) => 'tel:' + String(n ?? '').replace(/[^\d+]/g, '');
 
-  const quickLinks = [
-    { href: '/announcements', label: 'Announcements & Alerts', desc: 'Official warnings and flood bulletins', icon: 'bell', color: '#E63946' },
-    { href: '/evacuation-centers', label: 'Evacuation Centers', desc: 'Staff-updated shelter capacity and amenities', icon: 'building', color: '#1D3557' },
-    { href: '/evacuation-routes', label: 'Barangay 87 Evacuation Map', desc: 'Manlurip & Cogon safe inland routes', icon: 'map', color: '#2D6A4F' },
-    { href: '/preparedness', label: 'Preparedness Guides', desc: '6-hazard checklists before, during, after', icon: 'clipboard', color: '#996300' },
-    { href: '/emergency-contacts', label: 'Emergency Contacts', desc: 'Barangay 87, BHERT, Fire, Police, 911', icon: 'phone', color: '#1D3557' },
-    { href: '/submit-report', label: 'Report an Incident', desc: 'Send flooding or hazard reports directly', icon: 'alert', color: '#E63946' },
+  const services = [
+    { href: '/announcements', label: 'Announcements', desc: 'Official warnings and bulletins', icon: 'bell', color: '#d62839' },
+    { href: '/evacuation-centers', label: 'Evacuation centers', desc: 'Space left and facilities', icon: 'building', color: '#1d3557' },
+    { href: '/evacuation-routes', label: 'Evacuation map', desc: 'Safe routes and hazard zones', icon: 'map', color: '#166534' },
+    { href: '/preparedness', label: 'Preparedness guides', desc: 'What to do before, during, after', icon: 'clipboard', color: '#92400e' },
+    { href: '/emergency-contacts', label: 'Hotlines', desc: 'Barangay, BHERT, fire, police', icon: 'phone', color: '#1d4ed8' },
+    { href: '/submit-report', label: 'Report an incident', desc: 'Flooding, fire, blocked roads', icon: 'alert', color: '#d62839' }
   ];
-
-  /** @type {Record<string, { bg: string, text: string, border: string, label: string }>} */
-  const severityMap = {
-    high:   { bg: '#FFF1F2', text: '#B91C1C', border: '#FECACA', label: 'High Alert' },
-    medium: { bg: '#FFFBEB', text: '#996300', border: '#FDE68A', label: 'Advisory' },
-    low:    { bg: '#ECFDF5', text: '#1B4332', border: '#A7F3D0', label: 'All Clear' },
-    info:   { bg: '#EFF6FF', text: '#1D3557', border: '#BFDBFE', label: 'Notice' }
-  };
 </script>
 
 <svelte:head>
-  <title>E-Baranggay — {data.config.barangayName} Evacuation &amp; Preparedness Hub</title>
-  <meta name="description" content="AI-Enhanced Disaster Preparedness and Evacuation Management System for Barangay 87, Tacloban City, Leyte." />
+  <title>E-Baranggay — {data.config.barangayName} disaster preparedness</title>
+  <meta name="description" content="Disaster preparedness and evacuation information for Barangay 87, Tacloban City, Leyte." />
 </svelte:head>
 
-<!-- Active Emergency Alert Strip -->
-{#if latestAlert && !alertDismissed}
-  <div class="animate-slide-down bg-[#E63946] text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between py-2.5 gap-4">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="animate-pulse-ring shrink-0 w-2.5 h-2.5 rounded-full bg-white"></span>
-          <p class="text-sm font-medium truncate">
-            <span class="font-bold">Alert:</span> {latestAlert.title}
-          </p>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <a href="/announcements/{latestAlert.id}" class="text-xs font-semibold underline underline-offset-2 hover:no-underline">
-            Read bulletin
-          </a>
-          <button
-            type="button"
-            onclick={() => alertDismissed = true}
-            class="p-1 rounded hover:bg-white/15 transition-colors"
-            aria-label="Dismiss active alert banner"
-          >
-            <Icon name="x" class="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+{#if highAlert && !alertDismissed}
+  <div class="bg-accent text-white animate-slide-down">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-3">
+      <span class="animate-pulse-ring shrink-0 w-2.5 h-2.5 rounded-full bg-white"></span>
+      <a href="/announcements/{highAlert.id}" class="flex-1 min-w-0 text-sm font-medium truncate hover:underline">
+        <span class="font-bold">High alert:</span> {highAlert.title}
+      </a>
+      <button type="button" onclick={() => (alertDismissed = true)} class="p-1.5 rounded-lg hover:bg-white/15" aria-label="Hide alert">
+        <Icon name="x" class="w-4 h-4" />
+      </button>
     </div>
   </div>
 {/if}
 
-<!-- Hero Section: Specific Headline + Emphasized CTA + Actual Live Product Preview (Rules 6, 7, 9, 10, 13, 16) -->
-<section class="bg-white border-b border-[#DEE2E6]">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <!-- Left: Specific Headline & CTAs -->
-      <div class="lg:col-span-5 space-y-6">
-        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#1D3557] leading-[1.15] tracking-tight text-balance">
-          Barangay 87 Typhoon, Flood & Evacuation Command
-        </h1>
-        <p class="text-base text-[#495057] leading-relaxed">
-          Designated evacuation center records, Manlurip–Baybay safe routes, incident reporting, and AI-supported risk assessment for {data.config.municipality}.
-        </p>
+<!-- Hero -->
+<section class="relative overflow-hidden bg-primary text-white">
+  <div class="absolute inset-0 opacity-60" style="background: radial-gradient(60rem 30rem at 85% -10%, rgb(214 40 57 / 0.35), transparent 60%), radial-gradient(40rem 25rem at -10% 110%, rgb(56 189 248 / 0.18), transparent 60%);" aria-hidden="true"></div>
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/80">
+      <Icon name="mapPin" class="w-4 h-4" /> {data.config.barangayName} · {data.config.municipality}
+    </p>
+    <h1 class="mt-3 text-3xl sm:text-5xl font-extrabold leading-[1.1] max-w-3xl">
+      Know where to go before the storm arrives.
+    </h1>
+    <p class="mt-4 text-base sm:text-lg text-white/80 max-w-2xl">
+      Official alerts, open evacuation centers, safe routes and hotlines for Barangay 87, kept up to date by barangay staff.
+    </p>
 
-        <div class="flex flex-wrap gap-3 pt-1">
-          <a
-            href="/evacuation-centers"
-            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-white bg-[#E63946] hover:bg-[#C1121F] transition-colors"
-          >
-            <Icon name="mapPin" class="w-5 h-5" />
-            Find Nearest Shelter
-          </a>
-          <a
-            href="/submit-report"
-            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-[#1D3557] bg-[#F8F9FA] border border-[#DEE2E6] hover:border-[#1D3557] transition-colors"
-          >
-            <Icon name="alert" class="w-5 h-5 text-[#E63946]" />
-            Report Incident
-          </a>
-        </div>
-
-        <!-- Tabular Operational Summary (Rule 18) -->
-        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-[#DEE2E6]">
-          <div>
-            <div class="text-2xl font-bold tabular text-[#1D3557]">{openCentersCount}/{data.centers.length}</div>
-            <div class="text-xs text-[#495057] mt-0.5">Shelters Open</div>
-          </div>
-          <div>
-            <div class="text-2xl font-bold tabular text-[#2D6A4F]">{(totalCapacity - totalOccupied).toLocaleString()}</div>
-            <div class="text-xs text-[#495057] mt-0.5">Beds Available</div>
-          </div>
-          <div>
-            <div class="text-2xl font-bold tabular text-[#E63946]">{activeAlertCount}</div>
-            <div class="text-xs text-[#495057] mt-0.5">Active Bulletins</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right: Enlarged Actual Product Preview (Barangay 87 Interactive Map) -->
-      <div class="lg:col-span-7">
-        <BarangayMap centers={data.centers} compact={true} />
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Quick Access Grid -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-  <div class="mb-6">
-    <h2 class="text-2xl font-bold text-[#1D3557] text-balance">Resident Preparedness & Response Services</h2>
-    <p class="mt-1 text-sm text-[#495057]">Direct tools for Barangay 87 households and BHERT responders</p>
-  </div>
-
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 stagger">
-    {#each quickLinks as link}
-      <a
-        href={link.href}
-        class="animate-fade-up group flex items-start gap-4 p-4 bg-white rounded-2xl border border-[#DEE2E6] hover:border-[#1D3557] transition-colors"
-      >
-        <div class="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center" style="background: {link.color}14; color: {link.color};">
-          <Icon name={link.icon} class="w-5 h-5" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="font-semibold text-sm text-[#0D1117] group-hover:text-[#1D3557] transition-colors">{link.label}</div>
-          <div class="text-xs text-[#495057] mt-1 leading-relaxed">{link.desc}</div>
-        </div>
-        <Icon name="chevronRight" class="w-4 h-4 shrink-0 mt-1 text-[#ADB5BD] group-hover:text-[#1D3557] group-hover:translate-x-0.5 transition-all" />
+    <div class="mt-7 grid grid-cols-1 sm:flex sm:flex-wrap gap-3">
+      <a href="/evacuation-routes" class="btn btn-lg bg-white text-primary hover:bg-white/90">
+        <Icon name="mapPin" class="w-5 h-5" /> Find the nearest open center
       </a>
-    {/each}
+      <a href="/submit-report" class="btn btn-lg btn-accent">
+        <Icon name="alert" class="w-5 h-5" /> Report an incident
+      </a>
+      <a href="tel:911" class="btn btn-lg border-white/30 text-white hover:bg-white/10">
+        <Icon name="phone" class="w-5 h-5" /> Call 911
+      </a>
+    </div>
+
+    <dl class="mt-9 grid grid-cols-3 gap-3 max-w-xl">
+      <div class="rounded-2xl bg-white/10 px-4 py-3">
+        <dt class="text-xs text-white/70">Centers open</dt>
+        <dd class="text-2xl font-extrabold tabular">{usableCenters.length}<span class="text-white/60 text-base">/{data.centers.length}</span></dd>
+      </div>
+      <div class="rounded-2xl bg-white/10 px-4 py-3">
+        <dt class="text-xs text-white/70">Spaces left</dt>
+        <dd class="text-2xl font-extrabold tabular">{spacesLeft.toLocaleString()}</dd>
+      </div>
+      <div class="rounded-2xl bg-white/10 px-4 py-3">
+        <dt class="text-xs text-white/70">Active alerts</dt>
+        <dd class="text-2xl font-extrabold tabular">{activeAlertCount}</dd>
+      </div>
+    </dl>
   </div>
 </section>
 
-<!-- Latest Announcements -->
-<section class="border-t border-[#DEE2E6] bg-white py-12">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-end justify-between gap-4 mb-6">
+<div class="page space-y-12">
+  <!-- Map -->
+  <section class="space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 class="text-2xl font-bold text-[#1D3557] text-balance">Recent Barangay 87 Advisories</h2>
-        <p class="mt-1 text-sm text-[#495057]">Verified bulletins from BDRRMC and Tacloban City DRRMO</p>
+        <h2 class="section-title">Evacuation map</h2>
+        <p class="section-lead">Tap a pin for space left, or find the nearest open center from where you are.</p>
       </div>
-      <a href="/announcements" class="text-sm font-semibold text-[#E63946] hover:text-[#C1121F] transition-colors shrink-0">
-        All bulletins →
-      </a>
+      <a href="/evacuation-routes" class="btn btn-ghost btn-sm">Routes and hazard zones <Icon name="chevronRight" class="w-4 h-4" /></a>
     </div>
+    <EvacuationMap centers={data.centers} compact />
+  </section>
 
-    <div class="space-y-3 stagger">
-      {#each data.announcements.slice(0, 3) as ann}
-        {@const sev = severityMap[ann.severity] ?? severityMap.info}
-        <a
-          href="/announcements/{ann.id}"
-          class="animate-fade-up flex items-start gap-4 p-4 rounded-2xl border transition-colors hover:border-[#1D3557] group"
-          style="border-color: {sev.border}; background: {sev.bg};"
-        >
-          <div class="shrink-0 mt-0.5 w-9 h-9 rounded-lg flex items-center justify-center" style="background: {sev.text}18; color: {sev.text};">
-            <Icon name="bell" class="w-4 h-4" />
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2.5 mb-1">
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-md" style="background: {sev.text}1A; color: {sev.text};">{sev.label}</span>
-              <span class="text-xs tabular text-[#495057]">{ann.date} · {ann.time}</span>
-              <span class="text-xs font-mono text-[#495057]">{ann.id}</span>
-            </div>
-            <h3 class="font-semibold text-sm text-[#0D1117] text-balance group-hover:text-[#1D3557]">{ann.title}</h3>
-            <p class="text-xs text-[#495057] mt-1 leading-relaxed line-clamp-2">{ann.content}</p>
-          </div>
-          <Icon name="chevronRight" class="w-4 h-4 shrink-0 mt-1 text-[#495057] group-hover:translate-x-0.5 transition-transform" />
+  <!-- Services -->
+  <section class="space-y-4">
+    <h2 class="section-title">Services for residents</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+      {#each services as s}
+        <a href={s.href} class="card card-hover p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <span class="icon-tile" style="--tile: {s.color}"><Icon name={s.icon} class="w-5 h-5" /></span>
+          <span class="min-w-0">
+            <span class="block font-semibold text-sm text-ink">{s.label}</span>
+            <span class="block text-xs text-subtle mt-0.5">{s.desc}</span>
+          </span>
         </a>
       {/each}
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- Evacuation Centers Capacity (Manually Updated) -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-  <div class="flex items-end justify-between gap-4 mb-6">
-    <div>
-      <h2 class="text-2xl font-bold text-[#1D3557] text-balance">Evacuation Center Capacity</h2>
-      <p class="mt-1 text-sm text-[#495057]">Staff-updated occupancy and available slots across designated shelters (manual records, not automated sensors)</p>
+  <!-- Latest announcements -->
+  <section class="space-y-4">
+    <div class="flex items-end justify-between gap-3">
+      <div>
+        <h2 class="section-title">Latest announcements</h2>
+        <p class="section-lead">From the Barangay 87 BDRRMC and Tacloban City DRRMO</p>
+      </div>
+      <a href="/announcements" class="btn btn-ghost btn-sm">See all <Icon name="chevronRight" class="w-4 h-4" /></a>
     </div>
-    <a href="/evacuation-centers" class="text-sm font-semibold text-[#E63946] hover:text-[#C1121F] transition-colors shrink-0">
-      All shelters →
-    </a>
-  </div>
+    <div class="grid gap-3">
+      {#each data.announcements.slice(0, 3) as ann (ann.id)}
+        {@const sev = alertSeverity(ann.severity)}
+        <a href="/announcements/{ann.id}" class="card card-hover p-4 sm:p-5 flex gap-4" style="border-left: 4px solid {sev.color};">
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="badge badge-dot" style="--badge: {sev.color}; --badge-bg: {sev.bg}">{sev.label}</span>
+              <span class="text-xs text-muted tabular">{ann.date} · {ann.time}</span>
+            </div>
+            <h3 class="font-semibold text-ink">{ann.title}</h3>
+            <p class="text-sm text-subtle mt-1 line-clamp-2">{ann.content}</p>
+          </div>
+          <Icon name="chevronRight" class="w-5 h-5 shrink-0 self-center text-muted" />
+        </a>
+      {:else}
+        <p class="card card-pad text-sm text-subtle">No announcements right now.</p>
+      {/each}
+    </div>
+  </section>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 stagger">
-    {#each data.centers as center}
-      {@const cs = centerStatus(center.status)}
-      {@const statusColor = cs.color}
-      {@const statusBg = cs.bg}
-      <a
-        href="/evacuation-centers/{center.id}"
-        class="animate-fade-up block p-5 bg-white rounded-2xl border border-[#DEE2E6] hover:border-[#1D3557] transition-colors group"
-      >
-        <div class="flex items-start justify-between gap-2 mb-3">
-          <span class="font-mono text-xs text-[#495057]">{center.id}</span>
-          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md capitalize" style="background: {statusBg}; color: {statusColor};">
-            {cs.label}
-          </span>
-        </div>
-        <h3 class="font-semibold text-sm text-[#0D1117] group-hover:text-[#1D3557] text-balance mb-1">{center.name}</h3>
-        <p class="text-xs text-[#495057] mb-4">{center.distance}</p>
+  <!-- Centers -->
+  <section class="space-y-4">
+    <div class="flex items-end justify-between gap-3">
+      <div>
+        <h2 class="section-title">Evacuation centers</h2>
+        <p class="section-lead">Headcounts are entered by barangay staff, not sensors.</p>
+      </div>
+      <a href="/evacuation-centers" class="btn btn-ghost btn-sm">All centers <Icon name="chevronRight" class="w-4 h-4" /></a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      {#each data.centers as center (center.id)}
+        {@const cs = centerStatus(center.status)}
+        <a href="/evacuation-centers/{center.id}" class="card card-hover p-5 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-semibold text-ink">{center.name}</h3>
+            <span class="badge badge-dot shrink-0" style="--badge: {cs.color}; --badge-bg: {cs.bg}">{cs.label}</span>
+          </div>
+          <p class="text-xs text-subtle -mt-1">{center.distance}</p>
+          <div class="mt-auto"><CapacityMeter current={center.current} capacity={center.capacity} status={center.status} compact /></div>
+        </a>
+      {/each}
+    </div>
+  </section>
 
-        <CapacityMeter current={center.current} capacity={center.capacity} status={center.status} compact={true} />
-      </a>
-    {/each}
-  </div>
-</section>
+  <!-- Hotline strip -->
+  <section class="card card-pad flex flex-col sm:flex-row sm:items-center gap-4 bg-accent-soft border-[#f3c4c4]">
+    <span class="icon-tile" style="--tile: var(--color-accent)"><Icon name="phone" class="w-5 h-5" /></span>
+    <div class="flex-1">
+      <p class="font-bold text-ink">In immediate danger? Call for help first.</p>
+      <p class="text-sm text-subtle">Barangay hotline {data.config.hotline} · City DRRMO {data.config.drrmoHotline}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="tel:911" class="btn btn-accent">Call 911</a>
+      <a href={tel(data.config.hotline)} class="btn btn-secondary">Call barangay</a>
+    </div>
+  </section>
+</div>

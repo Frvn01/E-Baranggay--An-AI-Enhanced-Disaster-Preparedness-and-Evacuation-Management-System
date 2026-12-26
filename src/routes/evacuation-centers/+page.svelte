@@ -1,9 +1,9 @@
-<!-- Evacuation Centers Page -->
+<!-- Evacuation centers list -->
 <script>
   import Icon from '#lib/components/ui/Icon.svelte';
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
-  import { centerStatus } from '#lib/constants.js';
   import StatCard from '#lib/components/ui/StatCard.svelte';
+  import { centerStatus } from '#lib/constants.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -14,91 +14,61 @@
     return new Date(iso).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
   }
 
-  let totalCapacity = $derived(data.centers.reduce((s, c) => s + c.capacity, 0));
+  let usable = $derived(data.centers.filter((c) => c.status === 'open' || c.status === 'partial'));
   let totalOccupied = $derived(data.centers.reduce((s, c) => s + c.current, 0));
-  let openCount = $derived(data.centers.filter(c => c.status === 'open').length);
+  let spacesLeft = $derived(usable.reduce((s, c) => s + Math.max(0, c.capacity - c.current), 0));
 </script>
 
 <svelte:head>
-  <title>Evacuation Centers — E-Baranggay</title>
+  <title>Evacuation centers — E-Baranggay</title>
 </svelte:head>
 
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+<div class="page">
+  <header class="page-header">
     <div>
-      <h1 class="text-3xl font-bold text-[#1D3557] text-balance">Designated Evacuation Centers</h1>
-      <p class="mt-2 text-sm text-[#495057]">Manually updated shelter capacity and amenities serving {data.config.barangayName}</p>
+      <p class="eyebrow"><Icon name="building" class="w-4 h-4" /> Evacuation centers</p>
+      <h1 class="page-title mt-1">Where to evacuate</h1>
+      <p class="page-lead">Designated centers serving {data.config.barangayName}. Headcounts and status are entered by barangay staff.</p>
     </div>
-    <a
-      href="/evacuation-routes"
-      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1D3557] hover:bg-[#14263F] transition-colors shrink-0"
-    >
-      <Icon name="map" class="w-4 h-4" />
-      Open Barangay 87 Map
-    </a>
+    <a href="/evacuation-routes" class="btn btn-primary"><Icon name="map" class="w-4 h-4" /> Open the map</a>
+  </header>
+
+  <div class="grid grid-cols-3 gap-3 mb-4">
+    <StatCard label="Centers open" value="{usable.length}/{data.centers.length}" color="var(--color-success)" />
+    <StatCard label="People sheltered" value={totalOccupied.toLocaleString()} />
+    <StatCard label="Spaces left" value={spacesLeft.toLocaleString()} color="var(--color-primary)" />
   </div>
 
-  <!-- Summary KPIs (Rule 18: tabular-nums) -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-    <StatCard label="Open Shelters" value="{openCount} / {data.centers.length}" sub="Active facilities" color="#2D6A4F" />
-    <StatCard label="Recorded Evacuees" value={totalOccupied.toLocaleString()} sub="Staff-logged check-ins" color="#1D3557" />
-    <StatCard label="Available Spaces" value={(totalCapacity - totalOccupied).toLocaleString()} sub="Total capacity {totalCapacity.toLocaleString()}" color="#1D3557" />
+  <div class="notice notice-info mb-6">
+    <Icon name="info" class="w-5 h-5 shrink-0" />
+    <p>Numbers are updated by hand when people arrive or leave, so they may lag behind. If a center is marked <strong>Full</strong> or <strong>Closed</strong>, go to another one.</p>
   </div>
 
-  <!-- Scope & Limitations Notice -->
-  <div class="mb-8 p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-3">
-    <Icon name="info" class="w-4 h-4 shrink-0 mt-0.5 text-[#996300]" />
-    <p class="text-xs text-[#996300] leading-relaxed">
-      <strong class="text-[#0D1117]">Manual Record Notice:</strong> Occupancy figures reflect records manually updated by authorized barangay personnel and do not represent automated real-time capacity monitoring or automatic full-capacity alerts. Baseline entries shown are for Barangay 87 prototype demonstration.
-    </p>
-  </div>
-
-  <div class="space-y-4 stagger">
-      {#each data.centers as center}
-        {@const cs = centerStatus(center.status)}
-        {@const statusColor = cs.color}
-        {@const statusBg = cs.bg}
-        <a
-          href="/evacuation-centers/{center.id}"
-          class="animate-fade-up block bg-white rounded-2xl border border-[#DEE2E6] hover:border-[#1D3557] transition-colors group p-6"
-        >
-          <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center bg-[#EEF2F6] text-[#1D3557]">
-              <Icon name="building" class="w-6 h-6" />
+  <div class="grid gap-3">
+    {#each data.centers as center (center.id)}
+      {@const cs = centerStatus(center.status)}
+      <a href="/evacuation-centers/{center.id}" class="card card-hover p-5 sm:p-6 flex flex-col sm:flex-row gap-4">
+        <span class="icon-tile" style="--tile: {cs.color}"><Icon name="building" class="w-5 h-5" /></span>
+        <div class="flex-1 min-w-0 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-lg text-ink">{center.name}</h2>
+              <p class="text-sm text-subtle">{center.address}</p>
             </div>
-
-            <div class="flex-1 min-w-0">
-              <div class="flex flex-wrap items-start justify-between gap-2 mb-1">
-                <div>
-                  <span class="text-xs font-mono text-[#495057]">{center.id}</span>
-                  <h2 class="font-bold text-base text-[#0D1117] group-hover:text-[#1D3557] text-balance">{center.name}</h2>
-                </div>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-md" style="background: {statusBg}; color: {statusColor};">
-                  {cs.label}
-                </span>
-              </div>
-
-              <p class="text-sm text-[#495057]">{center.address}</p>
-              <p class="text-xs text-[#495057] mt-1 mb-4 tabular">{center.distance} · {center.contact}</p>
-
-              <div class="flex flex-wrap gap-1.5 mb-4">
-                {#each center.facilities as facility}
-                  <span class="text-xs px-2.5 py-0.5 rounded-md bg-[#F8F9FA] border border-[#DEE2E6] text-[#0D1117]">{facility}</span>
-                {/each}
-                {#each center.hazardTypes as hz}
-                  <span class="text-xs px-2.5 py-0.5 rounded-md bg-[#FFF1F2] text-[#B91C1C] font-medium">{hz}</span>
-                {/each}
-              </div>
-
-              <div class="max-w-sm">
-                <CapacityMeter current={center.current} capacity={center.capacity} status={center.status} />
-                {#if center.occupancyUpdatedAt}
-                  <p class="text-xs text-[#495057] mt-1.5">Headcount updated by barangay staff · {updatedLabel(center.occupancyUpdatedAt)}</p>
-                {/if}
-              </div>
-            </div>
+            <span class="badge badge-dot" style="--badge: {cs.color}; --badge-bg: {cs.bg}">{cs.label}</span>
           </div>
-        </a>
-      {/each}
-    </div>
+          <div class="max-w-md">
+            <CapacityMeter current={center.current} capacity={center.capacity} status={center.status} />
+            {#if center.occupancyUpdatedAt}
+              <p class="text-xs text-muted mt-1.5">Updated {updatedLabel(center.occupancyUpdatedAt)}</p>
+            {/if}
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            {#each center.hazardTypes as hz}<span class="badge" style="--badge: var(--color-primary); --badge-bg: var(--color-primary-soft)">Safe for {hz.toLowerCase()}</span>{/each}
+          </div>
+          <p class="text-xs text-subtle">{center.distance}{center.facilities.length ? ` · ${center.facilities.join(', ')}` : ''}</p>
+        </div>
+      </a>
+    {/each}
+  </div>
 </div>

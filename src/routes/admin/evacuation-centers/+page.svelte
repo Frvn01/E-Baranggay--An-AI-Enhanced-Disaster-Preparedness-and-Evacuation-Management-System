@@ -20,8 +20,8 @@
     return new Date(iso).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
   }
 
-  const inputClass = 'w-full px-3 py-2 rounded-xl border border-[#DEE2E6] text-sm focus:outline-none focus:border-[#1D3557]';
-  const labelClass = 'block text-xs font-semibold text-[#495057] mb-1';
+  const inputClass = 'w-full px-3 py-2 rounded-xl border border-line text-sm focus:outline-none focus:border-primary';
+  const labelClass = 'label';
 </script>
 
 <svelte:head>
@@ -48,7 +48,7 @@
       <legend class={labelClass}>Safe for these hazards</legend>
       <div class="flex flex-wrap gap-2">
         {#each HAZARDS as h}
-          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-[#DEE2E6]">
+          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-line">
             <input type="checkbox" name="hazardTypes" value={h} checked={c?.hazardTypes?.includes(h) ?? false} />
             {h}
           </label>
@@ -63,7 +63,7 @@
       <input name="mapX" type="number" min="0" max="800" value={c?.mapX ?? ''} class={inputClass} /></label>
     <label><span class={labelClass}>Drawn map Y (0–560, offline map)</span>
       <input name="mapY" type="number" min="0" max="560" value={c?.mapY ?? ''} class={inputClass} /></label>
-    <p class="sm:col-span-2 text-xs text-[#495057]">
+    <p class="sm:col-span-2 text-xs text-subtle">
       Tip: in Google Maps, long-press the center's building and copy the two numbers shown (latitude, longitude).
     </p>
   </div>
@@ -72,14 +72,14 @@
 <div class="max-w-5xl mx-auto space-y-6">
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-bold text-[#1D3557] text-balance">Evacuation Centers</h1>
-      <p class="text-sm text-[#495057] mt-1">Record headcounts and set each center's status by hand. Nothing here is detected automatically.</p>
+      <h1 class="page-title text-balance">Evacuation Centers</h1>
+      <p class="text-sm text-subtle mt-1">Record headcounts and set each center's status by hand. Nothing here is detected automatically.</p>
     </div>
     {#if data.canEdit}
       <button
         type="button"
         onclick={() => (editing = editing === 'new' ? null : 'new')}
-        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#1D3557] hover:bg-[#14263F]"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-primary-hover"
       >
         <Icon name="plus" class="w-4 h-4" />
         Add center
@@ -88,7 +88,7 @@
   </div>
 
   {#if result?.error && result.id === 'new'}
-    <p class="text-xs font-semibold px-3 py-2 rounded-lg bg-[#FFF1F2] text-[#B91C1C]">{result.error}</p>
+    <p class="text-xs font-semibold px-3 py-2 rounded-lg bg-danger-soft text-danger">{result.error}</p>
   {/if}
 
   {#if editing === 'new'}
@@ -96,13 +96,13 @@
       method="POST"
       action="?/add"
       use:enhance={() => async ({ result, update }) => { await update(); if (result.type === 'success') editing = null; }}
-      class="bg-white rounded-2xl border border-[#1D3557]/30 p-6 space-y-4"
+      class="bg-white rounded-2xl border border-primary/30 p-6 space-y-4"
     >
-      <h2 class="font-bold text-[#1D3557]">New evacuation center</h2>
+      <h2 class="font-bold text-primary">New evacuation center</h2>
       {@render centerFields(null)}
       <div class="flex gap-2">
-        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#2D6A4F]">Save center</button>
-        <button type="button" onclick={() => (editing = null)} class="px-4 py-2 rounded-xl text-sm font-medium border border-[#DEE2E6]">Cancel</button>
+        <button type="submit" class="btn btn-success">Save center</button>
+        <button type="button" onclick={() => (editing = null)} class="px-4 py-2 rounded-xl text-sm font-medium border border-line">Cancel</button>
       </div>
     </form>
   {/if}
@@ -110,32 +110,32 @@
   <div class="space-y-4">
     {#each data.centers as c (c.id)}
       {@const st = centerStatus(c.status)}
-      <div class="bg-white rounded-2xl border border-[#DEE2E6] p-5 sm:p-6 space-y-5">
+      <div class="card p-5 sm:p-6 space-y-5">
         <div class="flex flex-col md:flex-row md:items-start justify-between gap-5">
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
-              <span class="text-xs font-mono text-[#495057]">{c.id}</span>
+              <span class="text-xs font-mono text-subtle">{c.id}</span>
               <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md" style="background: {st.bg}; color: {st.color};">{st.label}</span>
-              {#if c.isSample}<span class="text-xs px-2 py-0.5 rounded-md bg-[#F1F3F5] text-[#495057]">Sample</span>{/if}
+              {#if c.isSample}<span class="text-xs px-2 py-0.5 rounded-md bg-surface-3 text-subtle">Sample</span>{/if}
             </div>
-            <h2 class="font-bold text-base text-[#1D3557] text-balance">{c.name}</h2>
-            <p class="text-sm text-[#495057] mt-0.5 mb-4">{c.address}{c.contact ? ` · ${c.contact}` : ''}</p>
+            <h2 class="font-bold text-base text-primary text-balance">{c.name}</h2>
+            <p class="text-sm text-subtle mt-0.5 mb-4">{c.address}{c.contact ? ` · ${c.contact}` : ''}</p>
             <div class="max-w-md">
               <CapacityMeter current={c.current} capacity={c.capacity} status={c.status} />
             </div>
-            <p class="text-xs text-[#495057] mt-2">
-              Last updated by <span class="font-semibold text-[#1D3557]">{c.occupancyUpdatedBy ?? '—'}</span> · {updatedLabel(c.occupancyUpdatedAt)}
+            <p class="text-xs text-subtle mt-2">
+              Last updated by <span class="font-semibold text-primary">{c.occupancyUpdatedBy ?? '—'}</span> · {updatedLabel(c.occupancyUpdatedAt)}
             </p>
           </div>
 
           <div class="shrink-0 space-y-2">
-            <p class="text-xs font-semibold uppercase tracking-wide text-[#495057]">Headcount</p>
+            <p class="text-xs font-semibold uppercase tracking-wide text-subtle">Headcount</p>
             <div class="flex items-center gap-2">
               {#each [[-10, '−10'], [-1, '−1']] as [delta, label]}
                 <form method="POST" action="?/adjustOccupancy" use:enhance>
                   <input type="hidden" name="id" value={c.id} />
                   <input type="hidden" name="delta" value={delta} />
-                  <button type="submit" aria-label="Remove {Math.abs(Number(delta))} from {c.name}" class="px-3 h-10 rounded-lg border border-[#DEE2E6] text-xs font-bold tabular hover:border-[#1D3557]">{label}</button>
+                  <button type="submit" aria-label="Remove {Math.abs(Number(delta))} from {c.name}" class="btn btn-secondary btn-sm">{label}</button>
                 </form>
               {/each}
               <span class="text-sm font-bold tabular min-w-12 text-center">{c.current}</span>
@@ -143,15 +143,15 @@
                 <form method="POST" action="?/adjustOccupancy" use:enhance>
                   <input type="hidden" name="id" value={c.id} />
                   <input type="hidden" name="delta" value={delta} />
-                  <button type="submit" aria-label="Add {delta} to {c.name}" class="px-3 h-10 rounded-lg border border-[#DEE2E6] text-xs font-bold tabular text-[#1B4332] hover:border-[#2D6A4F]">{label}</button>
+                  <button type="submit" aria-label="Add {delta} to {c.name}" class="btn btn-secondary btn-sm">{label}</button>
                 </form>
               {/each}
             </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-[#DEE2E6]">
-          <span class="text-xs font-semibold text-[#495057] mr-1">Status:</span>
+        <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-line">
+          <span class="text-xs font-semibold text-subtle mr-1">Status:</span>
           {#each Object.entries(CENTER_STATUS) as [key, s]}
             <form method="POST" action="?/setStatus" use:enhance>
               <input type="hidden" name="id" value={c.id} />
@@ -172,7 +172,7 @@
               type="button"
               onclick={() => (editing = editing === c.id ? null : c.id)}
               aria-expanded={editing === c.id}
-              class="ml-auto text-xs px-3 py-1.5 rounded-lg border border-[#DEE2E6] font-medium text-[#1D3557] hover:border-[#1D3557]"
+              class="ml-auto text-xs px-3 py-1.5 rounded-lg border border-line font-medium text-primary hover:border-primary"
             >
               {editing === c.id ? 'Close' : 'Edit details'}
             </button>
@@ -180,7 +180,7 @@
         </div>
 
         {#if result && result.id === c.id}
-          <p class="text-xs font-semibold px-3 py-2 rounded-lg {result.error ? 'bg-[#FFF1F2] text-[#B91C1C]' : 'bg-[#ECFDF5] text-[#1B4332]'}">
+          <p class="text-xs font-semibold px-3 py-2 rounded-lg {result.error ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}">
             {result.error ?? result.success}
           </p>
         {/if}
@@ -190,11 +190,11 @@
             method="POST"
             action="?/update"
             use:enhance={() => async ({ result, update }) => { await update({ reset: false }); if (result.type === 'success') editing = null; }}
-            class="space-y-4 pt-4 border-t border-[#DEE2E6]"
+            class="space-y-4 pt-4 border-t border-line"
           >
             <input type="hidden" name="id" value={c.id} />
             {@render centerFields(c)}
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#2D6A4F]">Save details</button>
+            <button type="submit" class="btn btn-success">Save details</button>
           </form>
         {/if}
       </div>

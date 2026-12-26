@@ -1,15 +1,16 @@
-<!-- Design System UI: StatCard (Rule 13: flat 1px border, Rule 18: tabular-nums) -->
+<!-- Stat tile: big tabular number, label, optional note. `color` tints the number. -->
 <script>
-  /** @type {{ label: string, value: string | number, sub?: string, color?: string }} */
-  let { label, value, sub = '', color = '#1D3557' } = $props();
+  import Icon from './Icon.svelte';
+
+  /** @type {{ label: string, value: string | number, sub?: string, color?: string, icon?: string }} */
+  let { label, value, sub = '', color = 'var(--color-ink)', icon = '' } = $props();
 </script>
 
-<div class="bg-white rounded-2xl border border-[#DEE2E6] p-4">
-  <div class="text-2xl sm:text-3xl font-bold tabular leading-none mb-1.5" style="color: {color};">
-    {value}
+<div class="card stat">
+  <div class="flex items-center justify-between gap-2">
+    <span class="stat-label">{label}</span>
+    {#if icon}<span style="color: {color};"><Icon name={icon} class="w-4 h-4" /></span>{/if}
   </div>
-  <div class="text-xs font-semibold text-[#0D1117]">{label}</div>
-  {#if sub}
-    <div class="text-xs text-[#495057] mt-0.5">{sub}</div>
-  {/if}
+  <div class="stat-value" style="color: {color};">{value}</div>
+  {#if sub}<div class="stat-sub">{sub}</div>{/if}
 </div>

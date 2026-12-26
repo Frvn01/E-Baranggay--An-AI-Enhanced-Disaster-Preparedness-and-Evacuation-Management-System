@@ -12,8 +12,8 @@
   /** @type {string | null} */
   let editingGuide = $state(null);
 
-  const inputClass = 'w-full px-3 py-2 rounded-xl border border-[#DEE2E6] text-sm focus:outline-none focus:border-[#1D3557]';
-  const labelClass = 'block text-xs font-semibold text-[#495057] mb-1';
+  const inputClass = 'w-full px-3 py-2 rounded-xl border border-line text-sm focus:outline-none focus:border-primary';
+  const labelClass = 'label';
 
   /** Close the open form after a successful save. @param {() => void} close */
   const closeOnSuccess = (close) => () => async (/** @type {any} */ { result, update }) => {
@@ -28,7 +28,7 @@
 
 {#snippet message(/** @type {string} */ target)}
   {#if form?.target === target && (form?.error || form?.success)}
-    <p class="text-xs font-semibold px-3 py-2 rounded-lg {form.error ? 'bg-[#FFF1F2] text-[#B91C1C]' : 'bg-[#ECFDF5] text-[#1B4332]'}">
+    <p class="text-xs font-semibold px-3 py-2 rounded-lg {form.error ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}">
       {form.error ?? form.success}
     </p>
   {/if}
@@ -55,57 +55,55 @@
 
 <div class="max-w-5xl mx-auto space-y-6">
   <div>
-    <h1 class="text-2xl font-bold text-[#1D3557] text-balance">Contacts & Preparedness Guides</h1>
-    <p class="text-sm text-[#495057] mt-1">Changes appear right away on the public Emergency Contacts and Preparedness pages.</p>
+    <h1 class="page-title text-balance">Contacts & Preparedness Guides</h1>
+    <p class="text-sm text-subtle mt-1">Changes appear right away on the public Emergency Contacts and Preparedness pages.</p>
   </div>
 
-  <div class="flex gap-2" role="tablist">
+  <div class="segmented" role="tablist">
     {#each [['contacts', `Emergency contacts (${data.contacts.length})`], ['guides', `Preparedness guides (${data.guides.length})`]] as [v, l]}
       <button
         type="button"
         role="tab"
         aria-selected={tab === v}
         onclick={() => (tab = v)}
-        class="px-4 py-2 rounded-xl border text-sm font-medium"
-        style={tab === v ? 'background: #1D3557; color: #FFFFFF; border-color: #1D3557;' : 'background: #FFFFFF; color: #495057; border-color: #DEE2E6;'}
       >{l}</button>
     {/each}
   </div>
 
   {#if tab === 'contacts'}
-    <div class="rounded-2xl border border-[#F5D08A] bg-[#FFFBEB] p-4 text-xs text-[#6B4700] leading-relaxed">
+    <div class="rounded-2xl border border-[#F5D08A] bg-warning-soft p-4 text-xs text-[#6B4700] leading-relaxed">
       <strong>Check every number with the barangay before the pilot.</strong> Some sample numbers (for example 0917-123-4567)
       are placeholders. A wrong hotline during an emergency is worse than none.
     </div>
 
-    <div class="bg-white rounded-2xl border border-[#DEE2E6] p-5 space-y-3">
-      <button type="button" onclick={() => (editingContact = editingContact === 'new' ? null : 'new')} class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D3557]">
+    <div class="card p-5 space-y-3">
+      <button type="button" onclick={() => (editingContact = editingContact === 'new' ? null : 'new')} class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
         <Icon name="plus" class="w-4 h-4" /> Add a contact
       </button>
       {@render message('new')}
       {#if editingContact === 'new'}
         <form method="POST" action="?/addContact" use:enhance={closeOnSuccess(() => (editingContact = null))} class="space-y-3">
           {@render contactFields(null)}
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#2D6A4F]">Save contact</button>
+          <button type="submit" class="btn btn-success">Save contact</button>
         </form>
       {/if}
     </div>
 
-    <div class="bg-white rounded-2xl border border-[#DEE2E6] divide-y divide-[#DEE2E6]">
+    <div class="card divide-y divide-line">
       {#each data.contacts as c (c.id)}
         <div class="p-4 sm:p-5 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center gap-3">
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-semibold text-[#0D1117]">{c.name}</p>
-              <p class="text-xs text-[#495057] mt-0.5"><span class="font-mono font-semibold text-[#1D3557]">{c.number}</span> · {c.category} · {c.available}</p>
+              <p class="text-sm font-semibold text-ink">{c.name}</p>
+              <p class="text-xs text-subtle mt-0.5"><span class="font-mono font-semibold text-primary">{c.number}</span> · {c.category} · {c.available}</p>
             </div>
             <div class="flex gap-2 shrink-0">
-              <button type="button" onclick={() => (editingContact = editingContact === c.id ? null : c.id)} class="text-xs px-3 py-1.5 rounded-lg border border-[#DEE2E6] font-medium text-[#1D3557]">
+              <button type="button" onclick={() => (editingContact = editingContact === c.id ? null : c.id)} class="text-xs px-3 py-1.5 rounded-lg border border-line font-medium text-primary">
                 {editingContact === c.id ? 'Close' : 'Edit'}
               </button>
               <form method="POST" action="?/deleteContact" use:enhance onsubmit={(e) => { if (!confirm(`Remove ${c.name}?`)) e.preventDefault(); }}>
                 <input type="hidden" name="id" value={c.id} />
-                <button type="submit" class="text-xs px-3 py-1.5 rounded-lg border border-[#FECACA] font-medium text-[#B91C1C]">Remove</button>
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
               </form>
             </div>
           </div>
@@ -114,25 +112,25 @@
             <form method="POST" action="?/updateContact" use:enhance={closeOnSuccess(() => (editingContact = null))} class="space-y-3">
               <input type="hidden" name="id" value={c.id} />
               {@render contactFields(c)}
-              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#2D6A4F]">Save</button>
+              <button type="submit" class="btn btn-success">Save</button>
             </form>
           {/if}
         </div>
       {:else}
-        <p class="p-8 text-center text-sm text-[#495057]">No contacts yet.</p>
+        <p class="p-8 text-center text-sm text-subtle">No contacts yet.</p>
       {/each}
     </div>
   {:else}
     <div class="space-y-3">
       {#each data.guides as g (g.id)}
-        <div class="bg-white rounded-2xl border border-[#DEE2E6] p-5 space-y-3">
+        <div class="card p-5 space-y-3">
           <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl flex items-center justify-center bg-[#EEF2F6] text-[#1D3557]"><Icon name={g.icon ?? 'shield'} class="w-5 h-5" /></span>
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center bg-primary-soft text-primary"><Icon name={g.icon ?? 'shield'} class="w-5 h-5" /></span>
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-bold text-[#1D3557]">{g.hazard}</p>
-              <p class="text-xs text-[#495057] truncate">{g.summary}</p>
+              <p class="text-sm font-bold text-primary">{g.hazard}</p>
+              <p class="text-xs text-subtle truncate">{g.summary}</p>
             </div>
-            <button type="button" onclick={() => (editingGuide = editingGuide === g.id ? null : g.id)} class="text-xs px-3 py-1.5 rounded-lg border border-[#DEE2E6] font-medium text-[#1D3557]">
+            <button type="button" onclick={() => (editingGuide = editingGuide === g.id ? null : g.id)} class="text-xs px-3 py-1.5 rounded-lg border border-line font-medium text-primary">
               {editingGuide === g.id ? 'Close' : 'Edit'}
             </button>
           </div>
@@ -146,7 +144,7 @@
                 <label class="block"><span class={labelClass}>{title}: one step per line</span>
                   <textarea name={String(key)} rows="5" class="{inputClass} leading-relaxed">{/** @type {string[]} */ (steps).join('\n')}</textarea></label>
               {/each}
-              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#2D6A4F]">Save guide</button>
+              <button type="submit" class="btn btn-success">Save guide</button>
             </form>
           {/if}
         </div>

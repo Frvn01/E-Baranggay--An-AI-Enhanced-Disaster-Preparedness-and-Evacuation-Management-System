@@ -49,7 +49,8 @@ export async function handle({ event, resolve }) {
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data:",
+      // Map tiles for the street map (OpenStreetMap, attribution shown on the map).
+      "img-src 'self' data: https://tile.openstreetmap.org",
       "connect-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'self'",

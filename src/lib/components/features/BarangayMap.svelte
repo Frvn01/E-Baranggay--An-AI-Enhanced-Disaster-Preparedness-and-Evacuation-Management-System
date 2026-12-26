@@ -43,25 +43,25 @@
   const statusColor = (status) => centerStatus(status).color;
 </script>
 
-<div class="bg-white rounded-2xl border border-[#DEE2E6] p-2">
+<div>
   <!-- Toolbar -->
-  <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#DEE2E6]">
+  <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
     <div class="flex flex-wrap items-center gap-2">
       <button
         type="button"
         onclick={() => showRoutes = !showRoutes}
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors"
+        class="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-full text-xs font-semibold border transition-colors"
         style={showRoutes
           ? 'background: #ECFDF5; color: #1B4332; border-color: #A7F3D0;'
           : 'background: #FFFFFF; color: #495057; border-color: #DEE2E6;'}
       >
-        <span class="w-2.5 h-0.5 bg-[#2D6A4F] inline-block"></span>
+        <span class="w-2.5 h-0.5 bg-success inline-block"></span>
         Evacuation Routes
       </button>
       <button
         type="button"
         onclick={() => showHazards = !showHazards}
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors"
+        class="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-full text-xs font-semibold border transition-colors"
         style={showHazards
           ? 'background: #FFFBEB; color: #996300; border-color: #FDE68A;'
           : 'background: #FFFFFF; color: #495057; border-color: #DEE2E6;'}
@@ -73,7 +73,7 @@
         <button
           type="button"
           onclick={() => showLandmarks = !showLandmarks}
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-full text-xs font-semibold border transition-colors"
           style={showLandmarks
             ? 'background: #F1F5F9; color: #1D3557; border-color: #CBD5E1;'
             : 'background: #FFFFFF; color: #495057; border-color: #DEE2E6;'}
@@ -87,21 +87,21 @@
       <button
         type="button"
         onclick={() => zoom = Math.max(0.85, +(zoom - 0.15).toFixed(2))}
-        class="w-7 h-7 rounded-lg border border-[#DEE2E6] text-xs font-semibold text-[#0D1117] hover:bg-[#F8F9FA]"
+        class="w-9 h-9 rounded-full border border-line text-base font-semibold text-ink hover:bg-surface"
         aria-label="Zoom out"
       >−</button>
-      <span class="text-xs font-medium tabular text-[#495057] w-11 text-center">{Math.round(zoom * 100)}%</span>
+      <span class="text-xs font-medium tabular text-subtle w-11 text-center">{Math.round(zoom * 100)}%</span>
       <button
         type="button"
         onclick={() => zoom = Math.min(1.45, +(zoom + 0.15).toFixed(2))}
-        class="w-7 h-7 rounded-lg border border-[#DEE2E6] text-xs font-semibold text-[#0D1117] hover:bg-[#F8F9FA]"
+        class="w-9 h-9 rounded-full border border-line text-base font-semibold text-ink hover:bg-surface"
         aria-label="Zoom in"
       >+</button>
     </div>
   </div>
 
   <!-- Map Canvas (concentric inner radius: rounded-lg inside p-2 of rounded-2xl) -->
-  <div class="relative overflow-hidden rounded-lg bg-[#EDF1F4] mt-2" style="height: {compact ? '320px' : '500px'};">
+  <div class="relative overflow-hidden rounded-xl border border-line bg-[#EDF1F4] {compact ? 'h-[340px] sm:h-[400px]' : 'h-[420px] sm:h-[520px]'}">
     <svg
       viewBox="0 0 800 560"
       class="w-full h-full select-none transition-transform duration-200"
@@ -301,9 +301,9 @@
     <!-- Selected Center Floating Card -->
     {#if selectedCenter}
       {@const col = statusColor(selectedCenter.status)}
-      <div class="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-80 bg-white rounded-xl border border-[#DEE2E6] p-3.5 shadow-sm">
+      <div class="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-80 bg-white rounded-xl border border-line p-3.5 shadow-sm">
         <div class="flex items-start justify-between gap-2 mb-1">
-          <span class="font-mono text-xs text-[#495057]">{selectedCenter.id}</span>
+          <span class="font-mono text-xs text-subtle">{selectedCenter.id}</span>
           <span
             class="text-xs font-semibold px-2 py-0.5 rounded-md"
             style="background: {col}18; color: {col};"
@@ -311,15 +311,15 @@
             {centerStatus(selectedCenter.status).label}
           </span>
         </div>
-        <p class="text-sm font-semibold text-[#0D1117] text-balance">{selectedCenter.name}</p>
-        <p class="text-xs text-[#495057] mt-0.5">{selectedCenter.distance}</p>
-        <div class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-[#DEE2E6] text-xs">
-          <span class="tabular font-semibold text-[#0D1117]">
+        <p class="text-sm font-semibold text-ink text-balance">{selectedCenter.name}</p>
+        <p class="text-xs text-subtle mt-0.5">{selectedCenter.distance}</p>
+        <div class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-line text-xs">
+          <span class="tabular font-semibold text-ink">
             {selectedCenter.current} / {selectedCenter.capacity} occupied
           </span>
           <a
             href="/evacuation-centers/{selectedCenter.id}"
-            class="inline-flex items-center gap-1 font-semibold text-[#1D3557] hover:text-[#E63946] transition-colors"
+            class="inline-flex items-center gap-1 font-semibold text-primary hover:text-accent transition-colors"
           >
             Details
             <Icon name="chevronRight" class="w-3.5 h-3.5" />

@@ -52,6 +52,12 @@ Each staff member has their own login. Roles:
   Verify every phone number with the barangay before the pilot; some sample numbers are placeholders.
 - **Incidents** (Admin → Incident Reports): move each report through Reported → Verified → Responding → Resolved and
   add field notes. Every change is in the audit log.
+- **Evacuation map**: online, residents see a street map (Leaflet + OpenStreetMap tiles) with a pin per center and
+  a "Nearest open center" button (the location is used only on the phone, never sent to the server). Offline, or if
+  the tiles fail to load, the page switches to the drawn barangay map with routes and hazard zones. A center appears
+  on the street map only when it has latitude/longitude, and on the drawn map when it has X/Y.
+  OpenStreetMap's free tile server is fine for a barangay pilot (attribution is shown); for city-wide or heavy use,
+  switch to a paid tile provider and add its domain to `img-src` in `src/hooks.server.js`.
 - **AI risk assessment**: every run is saved under "Recent Assessments". Gemini-written text is labelled
   "AI-generated" and is for review by authorized officials.
 

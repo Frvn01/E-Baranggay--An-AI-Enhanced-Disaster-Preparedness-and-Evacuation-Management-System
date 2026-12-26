@@ -1,31 +1,36 @@
-<!-- Design System UI: CapacityMeter (Rule 18: tabular-nums, Rule 14: concentric radii) -->
+<!-- Occupancy bar. Colour follows the staff-set status first, then how full the center is. -->
 <script>
   /** @type {{ current: number, capacity: number, status?: string, compact?: boolean }} */
   let { current, capacity, status = 'open', compact = false } = $props();
 
   let pct = $derived(capacity > 0 ? Math.min(100, Math.round((current / capacity) * 100)) : 0);
+  let free = $derived(Math.max(0, capacity - current));
   let barColor = $derived(
     status === 'closed'
-      ? '#868E96'
+      ? '#94a3b8'
       : status === 'full' || pct >= 90
-      ? '#E63946'
-      : status === 'partial' || pct >= 55
-        ? '#D97706'
-        : '#2D6A4F'
+        ? 'var(--color-accent)'
+        : status === 'partial' || pct >= 60
+          ? '#d97706'
+          : '#16a34a'
   );
 </script>
 
 <div class="space-y-1.5">
-  <div class="flex items-center justify-between gap-2 text-xs">
-    <span class="text-[#495057]">{compact ? 'Occupied' : 'Occupancy'}</span>
-    <span class="font-semibold tabular text-[#0D1117]">
-      {current.toLocaleString()} / {capacity.toLocaleString()} ({pct}%)
+  <div class="flex items-baseline justify-between gap-2 text-xs">
+    <span class="text-subtle">
+      <span class="font-bold text-ink tabular">{current.toLocaleString()}</span> / {capacity.toLocaleString()} {compact ? '' : 'people'}
     </span>
+    <span class="font-semibold tabular text-subtle">{status === 'closed' ? 'Closed' : `${free.toLocaleString()} spaces left`}</span>
   </div>
-  <div class="{compact ? 'h-1.5' : 'h-2'} rounded-full bg-[#E9ECEF] overflow-hidden">
-    <div
-      class="h-full rounded-full transition-all duration-500"
-      style="width: {pct}%; background: {barColor};"
-    ></div>
+  <div
+    class="{compact ? 'h-1.5' : 'h-2'} rounded-full bg-surface-3 overflow-hidden"
+    role="meter"
+    aria-valuemin="0"
+    aria-valuemax={capacity}
+    aria-valuenow={current}
+    aria-label="Occupancy {pct}%"
+  >
+    <div class="h-full rounded-full transition-[width] duration-500" style="width: {pct}%; background: {barColor};"></div>
   </div>
 </div>

@@ -1,4 +1,4 @@
-<!-- Evacuation Center Detail -->
+<!-- Evacuation center detail -->
 <script>
   import { page } from '$app/state';
   import Icon from '#lib/components/ui/Icon.svelte';
@@ -8,90 +8,93 @@
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
 
-  let id = $derived(page.params.id);
-  let center = $derived(data.centers.find(c => c.id === id));
+  let center = $derived(data.centers.find((c) => c.id === page.params.id));
+
+  /** @param {string | null | undefined} iso */
+  function updatedLabel(iso) {
+    if (!iso) return 'not yet updated';
+    return new Date(iso).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
+  }
+  /** @param {string} n */
+  const tel = (n) => 'tel:' + String(n ?? '').replace(/[^\d+]/g, '');
 </script>
 
 <svelte:head>
-  <title>{center?.name ?? 'Shelter Detail'} — E-Baranggay</title>
+  <title>{center?.name ?? 'Evacuation center'} — E-Baranggay</title>
 </svelte:head>
 
-<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <a
-    href="/evacuation-centers"
-    class="inline-flex items-center gap-1.5 text-sm font-medium text-[#495057] hover:text-[#1D3557] mb-6 transition-colors"
-  >
-    <Icon name="arrowLeft" class="w-4 h-4" />
-    All Evacuation Centers
-  </a>
+<div class="page page-narrow">
+  <a href="/evacuation-centers" class="btn btn-ghost btn-sm -ml-3 mb-4"><Icon name="arrowLeft" class="w-4 h-4" /> All centers</a>
 
   {#if center}
     {@const cs = centerStatus(center.status)}
-    {@const statusColor = cs.color}
-    {@const statusBg = cs.bg}
-
-    <div class="bg-white rounded-2xl border border-[#DEE2E6] overflow-hidden mb-5">
-      <div class="px-6 py-5 border-b border-[#DEE2E6] flex items-start justify-between gap-4">
-        <div>
-          <span class="text-xs font-mono text-[#495057]">{center.id}</span>
-          <h1 class="text-2xl font-bold text-[#1D3557] text-balance mt-0.5">{center.name}</h1>
-          <p class="text-sm text-[#495057] mt-1">{center.address}</p>
+    <article class="card overflow-hidden">
+      <div class="p-5 sm:p-7 border-b border-line">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-ink">{center.name}</h1>
+            <p class="text-sm text-subtle mt-1">{center.address}</p>
+          </div>
+          <span class="badge badge-dot" style="--badge: {cs.color}; --badge-bg: {cs.bg}">{cs.label}</span>
         </div>
-        <span class="text-xs font-bold px-3 py-1.5 rounded-lg  shrink-0" style="background: {statusBg}; color: {statusColor};">
-          {cs.label}
-        </span>
+        <p class="text-sm mt-3" style="color: {cs.color}">{cs.hint}</p>
       </div>
 
-      <div class="p-6 space-y-6">
-        <CapacityMeter current={center.current} capacity={center.capacity} status={center.status} />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#DEE2E6]">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-[#495057] mb-1">Center Desk Contact</p>
-            <a href="tel:{center.contact}" class="text-sm font-semibold tabular text-[#E63946] hover:underline">{center.contact}</a>
-          </div>
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-[#495057] mb-1">Location & Elevation</p>
-            <p class="text-sm text-[#0D1117]">{center.distance}</p>
-            {#if center.elevationNote}
-              <p class="text-xs text-[#495057] mt-0.5">{center.elevationNote}</p>
-            {/if}
-          </div>
-        </div>
-
+      <div class="p-5 sm:p-7 space-y-7">
         <div>
-          <h2 class="text-sm font-semibold text-[#1D3557] mb-3">Available Facilities</h2>
-          <div class="flex flex-wrap gap-2">
-            {#each center.facilities as f}
-              <span class="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg bg-[#F8F9FA] border border-[#DEE2E6] text-[#0D1117]">
-                <Icon name="check" class="w-3.5 h-3.5 text-[#2D6A4F]" />
-                {f}
-              </span>
-            {/each}
-          </div>
+          <CapacityMeter current={center.current} capacity={center.capacity} status={center.status} />
+          <p class="text-xs text-muted mt-2">Headcount updated by barangay staff · {updatedLabel(center.occupancyUpdatedAt)}</p>
         </div>
 
-        <div>
-          <h2 class="text-sm font-semibold text-[#1D3557] mb-3">Designated Safe For</h2>
-          <div class="flex flex-wrap gap-2">
-            {#each center.hazardTypes as hz}
-              <span class="text-sm font-medium px-3 py-1 rounded-lg bg-[#FFF1F2] text-[#B91C1C]">{hz}</span>
-            {/each}
-          </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          {#if center.lat != null && center.lng != null}
+            <a href="https://www.google.com/maps/dir/?api=1&destination={center.lat},{center.lng}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <Icon name="mapPin" class="w-4 h-4" /> Directions
+            </a>
+          {/if}
+          {#if center.contact}
+            <a href={tel(center.contact)} class="btn btn-secondary tabular"><Icon name="phone" class="w-4 h-4" /> {center.contact}</a>
+          {/if}
         </div>
+
+        <dl class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <dt class="label">Location</dt>
+            <dd class="text-sm text-ink">{center.distance || '—'}</dd>
+          </div>
+          <div>
+            <dt class="label">Elevation and safety</dt>
+            <dd class="text-sm text-ink">{center.elevationNote || '—'}</dd>
+          </div>
+        </dl>
+
+        {#if center.facilities.length}
+          <section>
+            <h2 class="label">Facilities</h2>
+            <ul class="grid sm:grid-cols-2 gap-2">
+              {#each center.facilities as f}
+                <li class="flex items-center gap-2 text-sm text-ink"><Icon name="check" class="w-4 h-4 text-success" /> {f}</li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
+
+        {#if center.hazardTypes.length}
+          <section>
+            <h2 class="label">Safe during</h2>
+            <div class="flex flex-wrap gap-2">
+              {#each center.hazardTypes as hz}<span class="badge" style="--badge: var(--color-primary); --badge-bg: var(--color-primary-soft)">{hz}</span>{/each}
+            </div>
+          </section>
+        {/if}
       </div>
-    </div>
+    </article>
 
-    <a
-      href="/evacuation-routes"
-      class="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-white bg-[#1D3557] hover:bg-[#14263F] transition-colors"
-    >
-      <Icon name="map" class="w-5 h-5" />
-      View Route on Barangay 87 Map
-    </a>
+    <a href="/evacuation-routes" class="btn btn-secondary w-full mt-4"><Icon name="map" class="w-4 h-4" /> See it on the evacuation map</a>
   {:else}
-    <div class="bg-white rounded-2xl border border-[#DEE2E6] p-12 text-center">
-      <p class="text-sm text-[#495057]">Evacuation center not found.</p>
+    <div class="card card-pad text-center space-y-3">
+      <p class="text-sm text-subtle">Evacuation center not found.</p>
+      <a href="/evacuation-centers" class="btn btn-secondary btn-sm">Back to centers</a>
     </div>
   {/if}
 </div>
