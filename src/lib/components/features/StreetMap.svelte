@@ -164,7 +164,7 @@
 </script>
 
 <div class="space-y-3">
-  <div class="relative rounded-xl overflow-hidden border border-line">
+  <div class="relative isolate rounded-xl overflow-hidden border border-line">
     <div bind:this={mapEl} class="w-full {tall ? 'h-[60vh] min-h-[380px] max-h-[640px]' : 'h-[340px] sm:h-[400px]'} bg-surface-3" role="region" aria-label="Street map of evacuation centers"></div>
     <button
       type="button"
