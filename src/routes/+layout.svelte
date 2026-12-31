@@ -23,7 +23,7 @@
 {#if isStaffArea}
   {@render children()}
 {:else}
-  <div class="min-h-screen flex flex-col bg-surface has-tabbar">
+  <div class="min-h-screen flex flex-col bg-bg has-tabbar">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000] btn btn-primary btn-sm">Skip to content</a>
     <Navbar />
     <main id="main" class="flex-1">

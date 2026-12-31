@@ -57,7 +57,7 @@
 
   <!-- KPI Grid -->
   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 stagger">
-    <div class="animate-fade-up"><StatCard label="Registered Households" value={data.residents.length} sub="Monitored sample" color="#1D3557" /></div>
+    <div class="animate-fade-up"><StatCard label="Registered Households" value={data.residents.length} sub="Monitored sample" color="#14294a" /></div>
     <div class="animate-fade-up"><StatCard label="Evacuated" value={evacuatedCount} sub="Confirmed safe" color="#2D6A4F" /></div>
     <div class="animate-fade-up"><StatCard label="Unaccounted" value={unaccountedCount} sub="Needs BHERT check" color="#E63946" /></div>
     <div class="animate-fade-up"><StatCard label="Open Shelters" value="{openCentersCount}/{data.centers.length}" sub="Operational" color="#2D6A4F" /></div>
@@ -146,8 +146,8 @@
         {#each [
           { href: '/admin/announcements', label: 'Publish Alert', desc: 'Notify residents', icon: 'bell', color: '#E63946' },
           { href: '/admin/residents', label: 'Evacuee Check-In', desc: 'Update household status', icon: 'users', color: '#2D6A4F' },
-          { href: '/admin/reports', label: 'Export DRRM Report', desc: 'CSV & print summary', icon: 'document', color: '#1D3557' },
-          { href: '/admin/settings', label: 'Barangay Settings', desc: 'Adapt local profile', icon: 'cog', color: '#1D3557' }
+          { href: '/admin/reports', label: 'Export DRRM Report', desc: 'CSV & print summary', icon: 'document', color: '#14294a' },
+          { href: '/admin/settings', label: 'Barangay Settings', desc: 'Adapt local profile', icon: 'cog', color: '#14294a' }
         ] as action}
           <a href={action.href} class="flex items-start gap-3 p-3.5 rounded-xl border border-line hover:border-primary transition-colors group">
             <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: {action.color}14; color: {action.color};">

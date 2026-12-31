@@ -23,7 +23,7 @@
     high:   { label: 'High Alert', color: '#B91C1C', bg: '#FFF1F2' },
     medium: { label: 'Advisory',   color: '#996300', bg: '#FFFBEB' },
     low:    { label: 'All Clear',  color: '#1B4332', bg: '#ECFDF5' },
-    info:   { label: 'Notice',     color: '#1D3557', bg: '#EFF6FF' }
+    info:   { label: 'Notice',     color: '#14294a', bg: '#EFF6FF' }
   };
 </script>
 

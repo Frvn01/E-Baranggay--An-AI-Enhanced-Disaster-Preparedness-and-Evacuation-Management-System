@@ -21,9 +21,9 @@
 
   <!-- Study Setting KPIs -->
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-    <StatCard label="2024 POPCEN Population" value={data.config.population2024.toLocaleString()} sub="PSA Census baseline" color="#1D3557" />
+    <StatCard label="2024 POPCEN Population" value={data.config.population2024.toLocaleString()} sub="PSA Census baseline" color="#14294a" />
     <StatCard label="Hazard Coverage" value="6" sub="Typhoon to Fire" color="#E63946" />
-    <StatCard label="Barangay Officials" value={data.config.officialsCount} sub="BDRRMC governance" color="#1D3557" />
+    <StatCard label="Barangay Officials" value={data.config.officialsCount} sub="BDRRMC governance" color="#14294a" />
     <StatCard label="BHERT Responders" value={data.config.bhertCount} sub="Health &amp; rescue team" color="#2D6A4F" />
   </div>
 

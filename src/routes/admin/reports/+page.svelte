@@ -47,9 +47,9 @@
 
   <!-- Summary KPIs -->
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-    <StatCard label="Registered Households" value={data.counts.households} color="#1D3557" />
+    <StatCard label="Registered Households" value={data.counts.households} color="#14294a" />
     <StatCard label="Evacuated" value={data.counts.evacuated} color="#2D6A4F" />
-    <StatCard label="Total Shelter Capacity" value={data.centers.reduce((s, c) => s + c.capacity, 0).toLocaleString()} color="#1D3557" />
+    <StatCard label="Total Shelter Capacity" value={data.centers.reduce((s, c) => s + c.capacity, 0).toLocaleString()} color="#14294a" />
     <StatCard label="Field Incidents" value={data.counts.incidents} sub="{data.counts.resolvedIncidents} resolved" color="#996300" />
   </div>
 
@@ -62,9 +62,9 @@
           type="button"
           onclick={() => reportType = rt.id}
           class="flex items-start gap-3 p-4 rounded-xl border text-left transition-colors"
-          style={reportType === rt.id ? 'background: #EEF2F6; border-color: #1D3557;' : 'background: #FFFFFF; border-color: #DEE2E6;'}
+          style={reportType === rt.id ? 'background: #EEF2F6; border-color: #14294a;' : 'background: #FFFFFF; border-color: #DEE2E6;'}
         >
-          <span class="w-4 h-4 rounded-full border-2 mt-0.5 shrink-0 flex items-center justify-center" style="border-color: {reportType === rt.id ? '#1D3557' : '#ADB5BD'};">
+          <span class="w-4 h-4 rounded-full border-2 mt-0.5 shrink-0 flex items-center justify-center" style="border-color: {reportType === rt.id ? '#14294a' : '#ADB5BD'};">
             {#if reportType === rt.id}
               <span class="w-2 h-2 rounded-full bg-primary"></span>
             {/if}

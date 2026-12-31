@@ -19,12 +19,12 @@
   const tel = (n) => 'tel:' + String(n ?? '').replace(/[^\d+]/g, '');
 
   const services = [
-    { href: '/announcements', label: 'Announcements', desc: 'Official warnings and bulletins', icon: 'bell', color: '#d62839' },
-    { href: '/evacuation-centers', label: 'Evacuation centers', desc: 'Space left and facilities', icon: 'building', color: '#1d3557' },
+    { href: '/announcements', label: 'Announcements', desc: 'Official warnings and bulletins', icon: 'bell', color: '#c81e32' },
+    { href: '/evacuation-centers', label: 'Evacuation centers', desc: 'Space left and facilities', icon: 'building', color: '#14294a' },
     { href: '/evacuation-routes', label: 'Evacuation map', desc: 'Safe routes and hazard zones', icon: 'map', color: '#166534' },
     { href: '/preparedness', label: 'Preparedness guides', desc: 'What to do before, during, after', icon: 'clipboard', color: '#92400e' },
     { href: '/emergency-contacts', label: 'Hotlines', desc: 'Barangay, BHERT, fire, police', icon: 'phone', color: '#1d4ed8' },
-    { href: '/submit-report', label: 'Report an incident', desc: 'Flooding, fire, blocked roads', icon: 'alert', color: '#d62839' }
+    { href: '/submit-report', label: 'Report an incident', desc: 'Flooding, fire, blocked roads', icon: 'alert', color: '#c81e32' }
   ];
 </script>
 

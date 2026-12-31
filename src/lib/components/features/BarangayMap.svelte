@@ -75,7 +75,7 @@
           onclick={() => showLandmarks = !showLandmarks}
           class="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-full text-xs font-semibold border transition-colors"
           style={showLandmarks
-            ? 'background: #F1F5F9; color: #1D3557; border-color: #CBD5E1;'
+            ? 'background: #F1F5F9; color: #14294a; border-color: #CBD5E1;'
             : 'background: #FFFFFF; color: #495057; border-color: #DEE2E6;'}
         >
           Landmarks
@@ -226,7 +226,7 @@
         <text x="556" y="402" font-size="10" font-weight="500">(SAN JOSE)</text>
       </g>
 
-      <g font-family="Inter, sans-serif" font-weight="600" fill="#1D3557" font-size="11">
+      <g font-family="Inter, sans-serif" font-weight="600" fill="#14294a" font-size="11">
         <text x="360" y="70" transform="rotate(-36 360 70)">Cogon Rd</text>
         <text x="330" y="295" transform="rotate(-38 330 295)">Manlurip Road</text>
         <text x="642" y="160" transform="rotate(-68 642 160)">Baybay</text>
@@ -270,7 +270,7 @@
           aria-label="{c.name} — {c.current} of {c.capacity} occupied"
         >
           {#if isSel}
-            <circle r="22" fill="#1D3557" fill-opacity="0.14" />
+            <circle r="22" fill="#14294a" fill-opacity="0.14" />
           {/if}
           <rect
             x="-14"
@@ -278,8 +278,8 @@
             width="28"
             height="28"
             rx="8"
-            fill={isSel ? '#1D3557' : '#FFFFFF'}
-            stroke={isSel ? '#FFFFFF' : '#1D3557'}
+            fill={isSel ? '#14294a' : '#FFFFFF'}
+            stroke={isSel ? '#FFFFFF' : '#14294a'}
             stroke-width="2"
           />
           <text
@@ -289,7 +289,7 @@
             font-family="JetBrains Mono, monospace"
             font-size="9"
             font-weight="700"
-            fill={isSel ? '#FFFFFF' : '#1D3557'}
+            fill={isSel ? '#FFFFFF' : '#14294a'}
           >
             {pinLabel(c.id)}
           </text>
