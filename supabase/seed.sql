@@ -18,17 +18,17 @@ insert into evacuation_centers
    facilities, hazard_types, distance, elevation_note, is_sample)
 values
   ('EC-001', 'Barangay 87 Multi-Purpose Hall', 'Manlurip Road, Barangay 87, Tacloban City',
-   11.2485, 125.0008, 465, 245, 250, 84, 'open', '(053) 321-8701',
+   11.1973, 125.0176, 465, 245, 250, 84, 'open', '(053) 321-8701',
    array['Potable water','Restrooms','BHERT first aid','Generator backup'],
    array['Typhoon','Flood','Fire'], '0.3 km · Central Manlurip',
    'Elevated concrete hall along Manlurip Road', true),
   ('EC-002', 'Barangay 86 Elementary School', 'Cogon Road, Barangay 86, Tacloban City',
-   11.2535, 125.0012, 525, 82, 400, 165, 'open', '(053) 321-8602',
+   11.2072, 125.0235, 525, 82, 400, 165, 'open', '(053) 321-8602',
    array['Potable water','Restrooms','First aid desk','Community kitchen','Generator backup'],
    array['Typhoon','Flood','Storm Surge','Fire'], '0.7 km · North via Manlurip Rd',
    'Inland school campus north of Barangay 87 boundary', true),
   ('EC-003', 'San Jose Central Inland Shelter (Tacloban South)', 'Inland Cogon-San Jose Corridor, Tacloban City',
-   11.2452, 124.9942, 118, 318, 1200, 210, 'open', '(053) 321-2365',
+   11.2000, 125.0080, 118, 318, 1200, 210, 'open', '(053) 321-2365',
    array['Potable water','Medical station','Kitchen area','Generator backup','Relief hub'],
    array['Typhoon','Flood','Storm Surge','Earthquake','Landslide','Fire'], '1.2 km · West inland corridor',
    'Primary storm-surge fallback outside coastal inundation zone', true)
