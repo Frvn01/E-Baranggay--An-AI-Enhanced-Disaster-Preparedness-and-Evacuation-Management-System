@@ -75,14 +75,16 @@
 
         <div class="p-5 sm:p-6" role="tabpanel">
           <h3 class="font-bold mb-4" style="color: {phase.color}">{stepTitle}</h3>
+          {#key stepTitle + steps.join('|')}
           <ol class="space-y-3">
             {#each steps as step, i}
-              <li class="flex items-start gap-3">
+              <li class="rise-in flex items-start gap-3" style="--rise-delay: {Math.min(i, 5) * 50}ms">
                 <span class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white tabular" style="background: {phase.color}">{i + 1}</span>
                 <span class="text-[15px] leading-relaxed text-ink pt-0.5">{step}</span>
               </li>
             {/each}
           </ol>
+          {/key}
         </div>
       </article>
     {/if}

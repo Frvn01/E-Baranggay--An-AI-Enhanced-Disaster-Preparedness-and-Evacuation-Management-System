@@ -4,6 +4,7 @@
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
   import EvacuationMap from '#lib/components/features/EvacuationMap.svelte';
   import { centerStatus, alertSeverity } from '#lib/constants.js';
+  import { countUp, reveal } from '#lib/motion.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -51,17 +52,17 @@
 <section class="relative overflow-hidden bg-primary text-white">
   <div class="absolute inset-0 opacity-60" style="background: radial-gradient(60rem 30rem at 85% -10%, rgb(214 40 57 / 0.35), transparent 60%), radial-gradient(40rem 25rem at -10% 110%, rgb(56 189 248 / 0.18), transparent 60%);" aria-hidden="true"></div>
   <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-    <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/80">
+    <p class="rise-in inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/80">
       <Icon name="mapPin" class="w-4 h-4" /> {data.config.barangayName} · {data.config.municipality}
     </p>
-    <h1 class="mt-3 text-3xl sm:text-5xl font-extrabold leading-[1.1] max-w-3xl">
+    <h1 class="rise-in mt-3 text-[2rem] sm:text-6xl font-extrabold leading-[1.05] tracking-tight max-w-3xl" style="--rise-delay: 60ms">
       Know where to go before the storm arrives.
     </h1>
-    <p class="mt-4 text-base sm:text-lg text-white/80 max-w-2xl">
+    <p class="rise-in mt-4 text-base sm:text-lg text-white/80 max-w-2xl" style="--rise-delay: 120ms">
       Official alerts, open evacuation centers, safe routes and hotlines for Barangay 87, kept up to date by barangay staff.
     </p>
 
-    <div class="mt-7 grid grid-cols-1 sm:flex sm:flex-wrap gap-3">
+    <div class="rise-in mt-7 grid grid-cols-1 sm:flex sm:flex-wrap gap-3" style="--rise-delay: 180ms">
       <a href="/evacuation-routes" class="btn btn-lg bg-white text-primary hover:bg-white/90">
         <Icon name="mapPin" class="w-5 h-5" /> Find the nearest open center
       </a>
@@ -73,18 +74,18 @@
       </a>
     </div>
 
-    <dl class="mt-9 grid grid-cols-3 gap-3 max-w-xl">
+    <dl class="rise-in mt-9 grid grid-cols-3 gap-3 max-w-xl" style="--rise-delay: 240ms">
       <div class="rounded-2xl bg-white/10 px-4 py-3">
         <dt class="text-xs text-white/70">Centers open</dt>
-        <dd class="text-2xl font-extrabold tabular">{usableCenters.length}<span class="text-white/60 text-base">/{data.centers.length}</span></dd>
+        <dd class="font-display text-2xl font-extrabold tabular"><span use:countUp={usableCenters.length}>{usableCenters.length}</span><span class="text-white/60 text-base">/{data.centers.length}</span></dd>
       </div>
       <div class="rounded-2xl bg-white/10 px-4 py-3">
         <dt class="text-xs text-white/70">Spaces left</dt>
-        <dd class="text-2xl font-extrabold tabular">{spacesLeft.toLocaleString()}</dd>
+        <dd class="font-display text-2xl font-extrabold tabular" use:countUp={spacesLeft}>{spacesLeft.toLocaleString()}</dd>
       </div>
       <div class="rounded-2xl bg-white/10 px-4 py-3">
         <dt class="text-xs text-white/70">Active alerts</dt>
-        <dd class="text-2xl font-extrabold tabular">{activeAlertCount}</dd>
+        <dd class="font-display text-2xl font-extrabold tabular" use:countUp={activeAlertCount}>{activeAlertCount}</dd>
       </div>
     </dl>
   </div>
@@ -107,8 +108,8 @@
   <section class="space-y-4">
     <h2 class="section-title">Services for residents</h2>
     <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
-      {#each services as s}
-        <a href={s.href} class="card card-hover p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+      {#each services as s, i}
+        <a href={s.href} class="reveal card card-hover p-4 flex flex-col sm:flex-row sm:items-center gap-3" use:reveal={{ delay: Math.min(i, 5) * 60 }}>
           <span class="icon-tile" style="--tile: {s.color}"><Icon name={s.icon} class="w-5 h-5" /></span>
           <span class="min-w-0">
             <span class="block font-semibold text-sm text-ink">{s.label}</span>
@@ -129,9 +130,9 @@
       <a href="/announcements" class="btn btn-ghost btn-sm">See all <Icon name="chevronRight" class="w-4 h-4" /></a>
     </div>
     <div class="grid gap-3">
-      {#each data.announcements.slice(0, 3) as ann (ann.id)}
+      {#each data.announcements.slice(0, 3) as ann, i (ann.id)}
         {@const sev = alertSeverity(ann.severity)}
-        <a href="/announcements/{ann.id}" class="card card-hover p-4 sm:p-5 flex gap-4" style="border-left: 4px solid {sev.color};">
+        <a href="/announcements/{ann.id}" use:reveal={{ delay: i * 60 }} class="reveal card card-hover p-4 sm:p-5 flex gap-4" style="border-left: 4px solid {sev.color};">
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
               <span class="badge badge-dot" style="--badge: {sev.color}; --badge-bg: {sev.bg}">{sev.label}</span>
@@ -158,9 +159,9 @@
       <a href="/evacuation-centers" class="btn btn-ghost btn-sm">All centers <Icon name="chevronRight" class="w-4 h-4" /></a>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-      {#each data.centers as center (center.id)}
+      {#each data.centers as center, i (center.id)}
         {@const cs = centerStatus(center.status)}
-        <a href="/evacuation-centers/{center.id}" class="card card-hover p-5 flex flex-col gap-3">
+        <a href="/evacuation-centers/{center.id}" use:reveal={{ delay: Math.min(i, 5) * 60 }} class="reveal card card-hover p-5 flex flex-col gap-3">
           <div class="flex items-start justify-between gap-3">
             <h3 class="font-semibold text-ink">{center.name}</h3>
             <span class="badge badge-dot shrink-0" style="--badge: {cs.color}; --badge-bg: {cs.bg}">{cs.label}</span>
@@ -173,7 +174,7 @@
   </section>
 
   <!-- Hotline strip -->
-  <section class="card card-pad flex flex-col sm:flex-row sm:items-center gap-4 bg-accent-soft border-[#f3c4c4]">
+  <section use:reveal class="reveal card card-pad flex flex-col sm:flex-row sm:items-center gap-4 bg-accent-soft border-[#f3c4c4]">
     <span class="icon-tile" style="--tile: var(--color-accent)"><Icon name="phone" class="w-5 h-5" /></span>
     <div class="flex-1">
       <p class="font-bold text-ink">In immediate danger? Call for help first.</p>

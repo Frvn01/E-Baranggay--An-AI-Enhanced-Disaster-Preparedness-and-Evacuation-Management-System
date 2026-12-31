@@ -1,5 +1,6 @@
 <!-- Occupancy bar. Colour follows the staff-set status first, then how full the center is. -->
 <script>
+  import { countUp, reveal } from '#lib/motion.js';
   /** @type {{ current: number, capacity: number, status?: string, compact?: boolean }} */
   let { current, capacity, status = 'open', compact = false } = $props();
 
@@ -19,12 +20,13 @@
 <div class="space-y-1.5">
   <div class="flex items-baseline justify-between gap-2 text-xs">
     <span class="text-subtle">
-      <span class="font-bold text-ink tabular">{current.toLocaleString()}</span> / {capacity.toLocaleString()} {compact ? '' : 'people'}
+      <span class="font-bold text-ink tabular" use:countUp={current}>{current.toLocaleString()}</span> / {capacity.toLocaleString()} {compact ? '' : 'people'}
     </span>
-    <span class="font-semibold tabular text-subtle">{status === 'closed' ? 'Closed' : `${free.toLocaleString()} spaces left`}</span>
+    <span class="font-semibold tabular text-subtle">{#if status === 'closed'}Closed{:else}<span use:countUp={free}>{free.toLocaleString()}</span> spaces left{/if}</span>
   </div>
   <div
-    class="{compact ? 'h-1.5' : 'h-2'} rounded-full bg-surface-3 overflow-hidden"
+    class="meter {compact ? 'h-1.5' : 'h-2'} rounded-full bg-surface-3 overflow-hidden"
+    use:reveal
     role="meter"
     aria-valuemin="0"
     aria-valuemax={capacity}

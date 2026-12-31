@@ -4,6 +4,7 @@
   import EvacuationMap from '#lib/components/features/EvacuationMap.svelte';
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
   import { centerStatus } from '#lib/constants.js';
+  import { reveal } from '#lib/motion.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -59,11 +60,12 @@
 
       <section class="card card-pad space-y-3">
         <h2 class="section-title">Evacuation centers</h2>
-        {#each data.centers as c (c.id)}
+        {#each data.centers as c, i (c.id)}
           {@const cs = centerStatus(c.status)}
           <a
             href="/evacuation-centers/{c.id}"
-            class="block p-3.5 rounded-xl border transition-colors {selectedCenterId === c.id ? 'border-primary bg-primary-soft' : 'border-line hover:border-line-strong'}"
+            use:reveal={{ delay: Math.min(i, 5) * 60 }}
+            class="reveal block p-3.5 rounded-xl border transition-colors {selectedCenterId === c.id ? 'border-primary bg-primary-soft' : 'border-line hover:border-line-strong'}"
           >
             <div class="flex items-start justify-between gap-2 mb-2">
               <p class="text-sm font-semibold text-ink">{c.name}</p>

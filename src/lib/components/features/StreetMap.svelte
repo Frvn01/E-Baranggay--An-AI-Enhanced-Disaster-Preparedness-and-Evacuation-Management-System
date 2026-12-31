@@ -51,13 +51,14 @@
   /**
    * @param {any} c
    * @param {number} [shift] pixels to move the pin sideways, so centers on the same campus do not hide each other
+   * @param {number} [order] position in the list, to stagger the drop-in animation
    */
-  function pinIcon(c, shift = 0) {
+  function pinIcon(c, shift = 0, order = 0) {
     const st = centerStatus(c.status);
     const label = 'C' + (parseInt(String(c.id).replace(/\D/g, ''), 10) || '');
     return /** @type {typeof import('leaflet')} */ (L).divIcon({
       className: 'eb-pin',
-      html: `<span class="eb-pin-body" style="--pin:${st.color}"><span class="eb-pin-label">${esc(label)}</span></span>`,
+      html: `<span class="eb-pin-drop" style="animation-delay:${order * 90}ms"><span class="eb-pin-body" style="--pin:${st.color}"><span class="eb-pin-label">${esc(label)}</span></span></span>`,
       iconSize: [36, 44],
       iconAnchor: [18 - shift, 42],
       popupAnchor: [shift, -38]
@@ -81,12 +82,12 @@
     pinLayer.clearLayers();
     /** @type {Array<{ lat: number, lng: number, n: number }>} */
     const placed = [];
-    for (const c of mapped) {
+    for (const [order, c] of mapped.entries()) {
       // Pins within about 30 m of an earlier one are drawn side by side at the same spot.
       const near = placed.find((p) => Math.abs(p.lat - c.lat) < 0.0003 && Math.abs(p.lng - c.lng) < 0.0003);
       const shift = near ? ++near.n * 30 : 0;
       if (!near) placed.push({ lat: c.lat, lng: c.lng, n: 0 });
-      L.marker([c.lat, c.lng], { icon: pinIcon(c, shift), title: c.name, keyboard: true })
+      L.marker([c.lat, c.lng], { icon: pinIcon(c, shift, order), title: c.name, keyboard: true })
         .bindPopup(popupHtml(c))
         .addTo(pinLayer);
     }
@@ -201,6 +202,10 @@
   :global(.eb-pin) {
     background: none;
     border: 0;
+  }
+  :global(.eb-pin-drop) {
+    display: block;
+    animation: pin-drop 0.35s var(--ease-spring) both;
   }
   :global(.eb-pin-body) {
     position: relative;

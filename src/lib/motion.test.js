@@ -59,7 +59,7 @@ describe('reveal', () => {
     stubObserver();
     const div = document.createElement('div');
     reveal(div);
-    expect(div.classList.contains('is-visible')).toBe(true);
+    expect(div.hasAttribute('data-visible')).toBe(true);
   });
 
   test('reveal shows at once without IntersectionObserver', () => {
@@ -67,19 +67,29 @@ describe('reveal', () => {
     delete window.IntersectionObserver;
     const div = document.createElement('div');
     reveal(div);
-    expect(div.classList.contains('is-visible')).toBe(true);
+    expect(div.hasAttribute('data-visible')).toBe(true);
   });
 
   test('reveal waits for the viewport and sets the delay', () => {
     const ctl = stubObserver();
     const div = document.createElement('div');
     reveal(div, { delay: 120 });
-    expect(div.classList.contains('is-visible')).toBe(false);
+    expect(div.hasAttribute('data-visible')).toBe(false);
     expect(div.style.getPropertyValue('--reveal-delay')).toBe('120ms');
     ctl.cb([{ isIntersecting: true, target: div }]);
-    expect(div.classList.contains('is-visible')).toBe(true);
+    expect(div.hasAttribute('data-visible')).toBe(true);
     expect(ctl.disconnected).toBe(true);
   });
+});
+
+test('reveal survives the framework rewriting the class attribute', () => {
+  const ctl = stubObserver();
+  const div = document.createElement('div');
+  div.className = 'reveal card';
+  reveal(div);
+  ctl.cb([{ isIntersecting: true, target: div }]);
+  div.className = 'reveal card selected';
+  expect(div.hasAttribute('data-visible')).toBe(true);
 });
 
 describe('countUp', () => {

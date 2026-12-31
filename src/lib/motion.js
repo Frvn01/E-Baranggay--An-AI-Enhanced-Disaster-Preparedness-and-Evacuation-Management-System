@@ -35,13 +35,14 @@ function whenVisible(node, fn) {
 }
 
 /**
- * Svelte action: adds `is-visible` when the element scrolls into view; pair with class="reveal".
+ * Svelte action: sets `data-visible` when the element scrolls into view; pair with class="reveal".
+ * An attribute, not a class, because Svelte rewrites dynamic class attributes and would drop it.
  * @param {HTMLElement} node
  * @param {{ delay?: number }} [opts] delay in ms, for staggering lists
  */
 export function reveal(node, opts = {}) {
   if (opts.delay) node.style.setProperty('--reveal-delay', `${opts.delay}ms`);
-  const show = () => node.classList.add('is-visible');
+  const show = () => node.setAttribute('data-visible', '');
   if (prefersReducedMotion()) {
     show();
     return { destroy() {} };

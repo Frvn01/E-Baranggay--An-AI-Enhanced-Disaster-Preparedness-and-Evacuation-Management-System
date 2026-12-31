@@ -2,6 +2,7 @@
 <script>
   import Icon from '#lib/components/ui/Icon.svelte';
   import { alertSeverity } from '#lib/constants.js';
+  import { reveal } from '#lib/motion.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -41,9 +42,9 @@
   </div>
 
   <div class="grid gap-3">
-    {#each filtered as ann (ann.id)}
+    {#each filtered as ann, i (ann.id)}
       {@const sev = alertSeverity(ann.severity)}
-      <a href="/announcements/{ann.id}" class="card card-hover p-4 sm:p-5 flex gap-4" style="border-left: 4px solid {sev.color};">
+      <a href="/announcements/{ann.id}" use:reveal={{ delay: Math.min(i, 5) * 60 }} class="reveal card card-hover p-4 sm:p-5 flex gap-4" style="border-left: 4px solid {sev.color};">
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2 mb-1.5">
             <span class="badge badge-dot" style="--badge: {sev.color}; --badge-bg: {sev.bg}">{sev.label}</span>

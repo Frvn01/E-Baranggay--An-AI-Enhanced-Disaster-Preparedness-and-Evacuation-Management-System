@@ -96,19 +96,24 @@ h3 {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
   .reveal,
-  html.js .reveal:not(.is-visible) {
+  html.js .reveal:not([data-visible]),
+  html.js .meter:not([data-visible]) > * {
     opacity: 1;
     transform: none;
+  }
+  .alert-pulse {
+    animation: none !important;
   }
 }
 
 /* ─── Motion ────────────────────────────────────────────────────────────
    Only opacity and transform animate, so cheap phones stay smooth.
-   .reveal + use:reveal (src/lib/motion.js): element rises in when scrolled into view.
+   .reveal + use:reveal (src/lib/motion.js): element rises in when scrolled into view (data-visible).
    Hidden only when JavaScript is on (html.js); if the app code never starts
    (html.js without .hydrated), a failsafe shows everything after 2.5 s. */
 :root {
@@ -121,12 +126,23 @@ h3 {
     transform 0.45s var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
-html.js .reveal:not(.is-visible) {
+html.js .reveal:not([data-visible]) {
   opacity: 0;
   transform: translateY(12px);
 }
-html.js:not(.hydrated) .reveal:not(.is-visible) {
+html.js:not(.hydrated) .reveal:not([data-visible]),
+html.js:not(.hydrated) .meter:not([data-visible]) > * {
   animation: reveal-failsafe 0s 2.5s forwards;
+}
+/* Capacity bars fill from the left when they scroll into view (use:reveal on .meter). */
+.meter > * {
+  transform-origin: left center;
+  transition:
+    transform 0.8s var(--ease-out),
+    width 0.5s var(--ease-out);
+}
+html.js .meter:not([data-visible]) > * {
+  transform: scaleX(0);
 }
 @keyframes reveal-failsafe {
   to {
@@ -178,6 +194,12 @@ html.js:not(.hydrated) .reveal:not(.is-visible) {
 ::view-transition-group(site-header),
 ::view-transition-group(site-tabbar) {
   animation: none;
+}
+/* The active-page highlight in the top menu and phone tab bar slides to the new page. */
+::view-transition-group(nav-pill),
+::view-transition-group(tab-pill) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
 }
 @keyframes vt-fade-out {
   to {

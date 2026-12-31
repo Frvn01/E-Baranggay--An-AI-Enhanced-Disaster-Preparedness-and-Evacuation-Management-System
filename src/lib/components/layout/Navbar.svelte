@@ -27,6 +27,9 @@
 
   let menuOpen = $state(false);
 
+  // Header gets a soft shadow once the page has scrolled.
+  let scrolled = $state(false);
+
   /** @param {string} href */
   function isActive(href) {
     if (href === '/') return page.url.pathname === '/';
@@ -34,7 +37,9 @@
   }
 </script>
 
-<header class="sticky top-0 z-[1000] bg-white/90 backdrop-blur border-b border-line [view-transition-name:site-header]">
+<svelte:window onscroll={() => (scrolled = window.scrollY > 8)} />
+
+<header class="sticky top-0 z-[1000] bg-white/90 backdrop-blur border-b border-line transition-shadow duration-300 [view-transition-name:site-header] {scrolled ? 'shadow-[0_6px_20px_-12px_rgb(17_24_39/0.25)]' : ''}">
   <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
     <div class="flex items-center justify-between h-16 gap-3">
       <a href="/" class="flex items-center gap-2.5 min-w-0">
@@ -52,9 +57,10 @@
           <a
             href={item.href}
             aria-current={isActive(item.href) ? 'page' : undefined}
-            class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors {isActive(item.href) ? 'text-primary bg-primary-soft' : 'text-subtle hover:text-ink hover:bg-surface'}"
+            class="relative px-3 py-2 rounded-lg text-sm font-semibold transition-colors {isActive(item.href) ? 'text-primary' : 'text-subtle hover:text-ink hover:bg-surface'}"
           >
-            {item.label}
+            {#if isActive(item.href)}<span class="absolute inset-0 rounded-lg bg-primary-soft [view-transition-name:nav-pill]" aria-hidden="true"></span>{/if}
+            <span class="relative">{item.label}</span>
           </a>
         {/each}
       </div>
@@ -118,8 +124,9 @@
         aria-current={active ? 'page' : undefined}
         class="flex flex-col items-center justify-center gap-0.5 h-16 text-[11px] font-semibold {active ? 'text-primary' : 'text-muted'}"
       >
-        <span class="flex items-center justify-center w-12 h-7 rounded-full {active ? 'bg-primary-soft' : ''}">
-          <Icon name={item.icon} class="w-5 h-5" />
+        <span class="relative flex items-center justify-center w-12 h-7 rounded-full">
+          {#if active}<span class="absolute inset-0 rounded-full bg-primary-soft [view-transition-name:tab-pill]" aria-hidden="true"></span>{/if}
+          <Icon name={item.icon} class="relative w-5 h-5" />
         </span>
         {item.label}
       </a>

@@ -4,6 +4,7 @@
   import CapacityMeter from '#lib/components/ui/CapacityMeter.svelte';
   import StatCard from '#lib/components/ui/StatCard.svelte';
   import { centerStatus } from '#lib/constants.js';
+  import { reveal } from '#lib/motion.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -45,9 +46,9 @@
   </div>
 
   <div class="grid gap-3">
-    {#each data.centers as center (center.id)}
+    {#each data.centers as center, i (center.id)}
       {@const cs = centerStatus(center.status)}
-      <a href="/evacuation-centers/{center.id}" class="card card-hover p-5 sm:p-6 flex flex-col sm:flex-row gap-4">
+      <a href="/evacuation-centers/{center.id}" use:reveal={{ delay: Math.min(i, 5) * 60 }} class="reveal card card-hover p-5 sm:p-6 flex flex-col sm:flex-row gap-4">
         <span class="icon-tile" style="--tile: {cs.color}"><Icon name="building" class="w-5 h-5" /></span>
         <div class="flex-1 min-w-0 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">

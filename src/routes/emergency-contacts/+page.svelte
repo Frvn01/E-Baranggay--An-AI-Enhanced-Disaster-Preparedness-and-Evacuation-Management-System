@@ -1,6 +1,7 @@
 <!-- Emergency hotlines (maintained in Admin → Contacts & Guides) -->
 <script>
   import Icon from '#lib/components/ui/Icon.svelte';
+  import { reveal } from '#lib/motion.js';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -54,8 +55,8 @@
   </div>
 
   <ul class="card divide-y divide-line overflow-hidden">
-    {#each filtered as contact (contact.id)}
-      <li class="flex items-center gap-3 sm:gap-4 p-4">
+    {#each filtered as contact, i (contact.id)}
+      <li use:reveal={{ delay: Math.min(i, 5) * 40 }} class="reveal flex items-center gap-3 sm:gap-4 p-4">
         <span class="icon-tile hidden sm:inline-flex"><Icon name="phone" class="w-5 h-5" /></span>
         <div class="flex-1 min-w-0">
           <p class="font-semibold text-ink">{contact.name}</p>
