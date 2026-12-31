@@ -167,6 +167,29 @@ html.js:not(.hydrated) .reveal:not(.is-visible) {
   animation: rise-in 0.5s var(--ease-out) both;
   animation-delay: var(--rise-delay, 0ms);
 }
+/* Page changes (View Transitions API, see +layout.svelte): old page fades, new one rises in;
+   header and phone tab bar keep still. */
+::view-transition-old(root) {
+  animation: 120ms ease-out both vt-fade-out;
+}
+::view-transition-new(root) {
+  animation: 200ms var(--ease-out) both vt-rise-in;
+}
+::view-transition-group(site-header),
+::view-transition-group(site-tabbar) {
+  animation: none;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
 .alert-pulse {
   animation: alert-pulse 2s ease-in-out infinite;
 }

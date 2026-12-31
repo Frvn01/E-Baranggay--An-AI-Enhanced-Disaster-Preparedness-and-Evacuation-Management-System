@@ -34,7 +34,7 @@
   }
 </script>
 
-<header class="sticky top-0 z-[1000] bg-white/90 backdrop-blur border-b border-line">
+<header class="sticky top-0 z-[1000] bg-white/90 backdrop-blur border-b border-line [view-transition-name:site-header]">
   <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
     <div class="flex items-center justify-between h-16 gap-3">
       <a href="/" class="flex items-center gap-2.5 min-w-0">
@@ -106,7 +106,7 @@
 
 <!-- Phone tab bar -->
 <nav
-  class="lg:hidden fixed bottom-0 inset-x-0 z-[1000] bg-white/95 backdrop-blur border-t border-line"
+  class="lg:hidden fixed bottom-0 inset-x-0 z-[1000] bg-white/95 backdrop-blur border-t border-line [view-transition-name:site-tabbar]"
   style="padding-bottom: env(safe-area-inset-bottom);"
   aria-label="Quick navigation"
 >

@@ -8,6 +8,8 @@
   import favicon from '#lib/assets/favicon.svg';
   import { page } from '$app/state';
   import { onMount } from 'svelte';
+  import { onNavigate } from '$app/navigation';
+  import { prefersReducedMotion } from '#lib/motion.js';
   import Navbar from '#lib/components/layout/Navbar.svelte';
   import Footer from '#lib/components/layout/Footer.svelte';
 
@@ -19,6 +21,17 @@
 
   // The app code is running: reveal animations take over from the CSS failsafe (layout.css).
   onMount(() => document.documentElement.classList.add('hydrated'));
+
+  // Cross-fade between pages where the browser supports View Transitions; elsewhere pages just change.
+  onNavigate((nav) => {
+    if (!document.startViewTransition || prefersReducedMotion() || nav.from?.url.pathname === nav.to?.url.pathname) return;
+    return new Promise((resolve) => {
+      document.startViewTransition(async () => {
+        resolve();
+        await nav.complete;
+      });
+    });
+  });
 </script>
 
 <svelte:head>
