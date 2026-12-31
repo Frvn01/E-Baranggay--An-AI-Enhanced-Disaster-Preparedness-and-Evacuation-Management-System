@@ -7,6 +7,7 @@
   import './layout.css';
   import favicon from '#lib/assets/favicon.svg';
   import { page } from '$app/state';
+  import { onMount } from 'svelte';
   import Navbar from '#lib/components/layout/Navbar.svelte';
   import Footer from '#lib/components/layout/Footer.svelte';
 
@@ -15,6 +16,9 @@
 
   // Admin pages use +layout@ / +page@ to reset to this layout, so skip the public frame there.
   const isStaffArea = $derived(page.url.pathname.startsWith('/admin'));
+
+  // The app code is running: reveal animations take over from the CSS failsafe (layout.css).
+  onMount(() => document.documentElement.classList.add('hydrated'));
 </script>
 
 <svelte:head>
