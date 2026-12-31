@@ -42,6 +42,9 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
+    "@fontsource/jetbrains-mono": "^6.0.2",
     "@supabase/supabase-js": "^2.121.0",
     "leaflet": "^1.9.4"
   }

@@ -1,5 +1,9 @@
 <!-- Root layout: public pages get the navbar, tab bar and footer; staff pages (/admin) bring their own frame. -->
 <script>
+  import '@fontsource-variable/inter';
+  import '@fontsource-variable/plus-jakarta-sans';
+  import '@fontsource/jetbrains-mono/latin-500.css';
+  import '@fontsource/jetbrains-mono/latin-700.css';
   import './layout.css';
   import favicon from '#lib/assets/favicon.svg';
   import { page } from '$app/state';
@@ -15,9 +19,6 @@
 
 <svelte:head>
   <link rel="icon" href={favicon} />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 </svelte:head>
 
 {#if isStaffArea}
