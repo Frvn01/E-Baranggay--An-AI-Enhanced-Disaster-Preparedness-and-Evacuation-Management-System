@@ -92,6 +92,39 @@ test('reveal survives the framework rewriting the class attribute', () => {
   expect(div.hasAttribute('data-visible')).toBe(true);
 });
 
+describe('reveal before and after the app starts', () => {
+  /** @param {HTMLElement} el @param {number} top */
+  const place = (el, top) => (el.getBoundingClientRect = () => /** @type {DOMRect} */ ({ top, bottom: top + 80, left: 0, right: 100, width: 100, height: 80 }));
+  afterEach(() => document.documentElement.classList.remove('hydrated'));
+
+  test('server-rendered element already on screen is marked visible at once', () => {
+    stubObserver();
+    const div = document.createElement('div');
+    place(div, 100);
+    reveal(div);
+    expect(div.hasAttribute('data-visible')).toBe(true);
+  });
+
+  test('server-rendered element below the fold waits for the observer', () => {
+    stubObserver();
+    const div = document.createElement('div');
+    place(div, window.innerHeight + 400);
+    reveal(div);
+    expect(div.hasAttribute('data-visible')).toBe(false);
+  });
+
+  test('element added after the app started animates in via the observer', () => {
+    document.documentElement.classList.add('hydrated');
+    const ctl = stubObserver();
+    const div = document.createElement('div');
+    place(div, 100);
+    reveal(div);
+    expect(div.hasAttribute('data-visible')).toBe(false);
+    ctl.cb([{ isIntersecting: true, target: div }]);
+    expect(div.hasAttribute('data-visible')).toBe(true);
+  });
+});
+
 describe('countUp', () => {
   test('countUp ends on the value', () => {
     const el = document.createElement('span');

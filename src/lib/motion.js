@@ -12,6 +12,12 @@ export function easeOutCubic(t) {
   return 1 - (1 - t) ** 3;
 }
 
+/** @param {Element} node */
+function isOnScreen(node) {
+  const r = node.getBoundingClientRect();
+  return r.bottom > 0 && r.top < window.innerHeight;
+}
+
 /**
  * Calls `fn` once the node scrolls into view (at once if IntersectionObserver is missing).
  * @param {Element} node @param {() => void} fn
@@ -44,6 +50,12 @@ export function reveal(node, opts = {}) {
   if (opts.delay) node.style.setProperty('--reveal-delay', `${opts.delay}ms`);
   const show = () => node.setAttribute('data-visible', '');
   if (prefersReducedMotion()) {
+    show();
+    return { destroy() {} };
+  }
+  // Before the app has started, content is already showing (server-rendered): keep what is on
+  // screen visible without animating it; only content further down waits to rise in.
+  if (!document.documentElement.classList.contains('hydrated') && isOnScreen(node)) {
     show();
     return { destroy() {} };
   }

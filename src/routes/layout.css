@@ -100,12 +100,6 @@ h3 {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal,
-  html.js .reveal:not([data-visible]),
-  html.js .meter:not([data-visible]) > * {
-    opacity: 1;
-    transform: none;
-  }
   .alert-pulse {
     animation: none !important;
   }
@@ -114,8 +108,9 @@ h3 {
 /* ─── Motion ────────────────────────────────────────────────────────────
    Only opacity and transform animate, so cheap phones stay smooth.
    .reveal + use:reveal (src/lib/motion.js): element rises in when scrolled into view (data-visible).
-   Hidden only when JavaScript is on (html.js); if the app code never starts
-   (html.js without .hydrated), a failsafe shows everything after 2.5 s. */
+   Nothing is hidden until the app code has started (html.hydrated, set in +layout.svelte), and
+   reveal() marks anything already on screen at that moment as visible, so server-rendered
+   content is readable at once even on a slow connection. */
 :root {
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -126,13 +121,9 @@ h3 {
     transform 0.45s var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
-html.js .reveal:not([data-visible]) {
+html.hydrated .reveal:not([data-visible]) {
   opacity: 0;
   transform: translateY(12px);
-}
-html.js:not(.hydrated) .reveal:not([data-visible]),
-html.js:not(.hydrated) .meter:not([data-visible]) > * {
-  animation: reveal-failsafe 0s 2.5s forwards;
 }
 /* Capacity bars fill from the left when they scroll into view (use:reveal on .meter). */
 .meter > * {
@@ -141,11 +132,13 @@ html.js:not(.hydrated) .meter:not([data-visible]) > * {
     transform 0.8s var(--ease-out),
     width 0.5s var(--ease-out);
 }
-html.js .meter:not([data-visible]) > * {
+html.hydrated .meter:not([data-visible]) > * {
   transform: scaleX(0);
 }
-@keyframes reveal-failsafe {
-  to {
+/* Reduced motion: placed after the hiding rules so it wins at equal specificity. */
+@media (prefers-reduced-motion: reduce) {
+  html.hydrated .reveal:not([data-visible]),
+  html.hydrated .meter:not([data-visible]) > * {
     opacity: 1;
     transform: none;
   }
