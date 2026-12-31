@@ -27,11 +27,11 @@ values
    array['Potable water','Restrooms','First aid desk','Community kitchen','Generator backup'],
    array['Typhoon','Flood','Storm Surge','Fire'], '80 m east of the barangay hall',
    'School campus beside the Barangay 87 Hall', true),
-  ('EC-003', 'San Jose Central Inland Shelter (Tacloban South)', 'Inland Cogon-San Jose Corridor, Tacloban City',
-   11.2000, 125.0080, 118, 318, 1200, 210, 'open', '(053) 321-2365',
+  ('EC-003', 'Barangay 86 Elementary School', 'Manlurip Road, San Jose, Tacloban City',
+   11.205120, 125.022315, 118, 318, 1200, 210, 'open', '(053) 321-2365',
    array['Potable water','Medical station','Kitchen area','Generator backup','Relief hub'],
-   array['Typhoon','Flood','Storm Surge','Earthquake','Landslide','Fire'], '1.2 km · West inland corridor',
-   'Primary storm-surge fallback outside coastal inundation zone', true)
+   array['Typhoon','Flood','Storm Surge','Earthquake','Landslide','Fire'], 'Beside San Jose Central School',
+   'School campus beside San Jose Central School', true)
 on conflict (id) do nothing;
 
 insert into announcements
@@ -111,7 +111,7 @@ values
    '["Boil drinking water or use sealed potable water until lines are cleared.","Clean and disinfect floors and surfaces touched by floodwater.","Seek BHERT medical checkups for any cuts exposed to floodwater."]'::jsonb, 2),
   ('PG-003', 'Storm Surge', 'alert', 'Rapid coastal seawater rise along Baybay shoreline during severe cyclones.',
    'Before a Storm Surge',
-   '["Know if your home lies within the Baybay coastal strip east of Manlurip Road.","Do not wait to see rising seawater before evacuating — surges arrive faster than walking pace.","Carry light essentials only so your household can move swiftly toward Cogon Road or Inland Shelter.","Help alert coastal neighbors immediately when Signal No. 2 or higher is posted."]'::jsonb,
+   '["Know if your home lies within the Baybay coastal strip east of Manlurip Road.","Do not wait to see rising seawater before evacuating — surges arrive faster than walking pace.","Carry light essentials only so your household can move swiftly toward Manlurip Road and the evacuation centers.","Help alert coastal neighbors immediately when Signal No. 2 or higher is posted."]'::jsonb,
    'During a Storm Surge',
    '["Proceed straight west/inland away from the Baybay shoreline toward designated inland shelters.","Do not return to coastal homes during the calm eye of a storm.","Stay inside concrete multi-story or inland evacuation centers until officials clear the coast."]'::jsonb,
    'After a Storm Surge',

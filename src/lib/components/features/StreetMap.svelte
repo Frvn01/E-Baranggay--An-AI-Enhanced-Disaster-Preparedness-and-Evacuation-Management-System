@@ -48,16 +48,19 @@
     return 12742 * Math.asin(Math.sqrt(a));
   }
 
-  /** @param {any} c */
-  function pinIcon(c) {
+  /**
+   * @param {any} c
+   * @param {number} [shift] pixels to move the pin sideways, so centers on the same campus do not hide each other
+   */
+  function pinIcon(c, shift = 0) {
     const st = centerStatus(c.status);
     const label = 'C' + (parseInt(String(c.id).replace(/\D/g, ''), 10) || '');
     return /** @type {typeof import('leaflet')} */ (L).divIcon({
       className: 'eb-pin',
       html: `<span class="eb-pin-body" style="--pin:${st.color}"><span class="eb-pin-label">${esc(label)}</span></span>`,
       iconSize: [36, 44],
-      iconAnchor: [18, 42],
-      popupAnchor: [0, -38]
+      iconAnchor: [18 - shift, 42],
+      popupAnchor: [shift, -38]
     });
   }
 
@@ -76,8 +79,14 @@
   function drawPins() {
     if (!map || !L || !pinLayer) return;
     pinLayer.clearLayers();
+    /** @type {Array<{ lat: number, lng: number, n: number }>} */
+    const placed = [];
     for (const c of mapped) {
-      L.marker([c.lat, c.lng], { icon: pinIcon(c), title: c.name, keyboard: true })
+      // Pins within about 30 m of an earlier one are drawn side by side at the same spot.
+      const near = placed.find((p) => Math.abs(p.lat - c.lat) < 0.0003 && Math.abs(p.lng - c.lng) < 0.0003);
+      const shift = near ? ++near.n * 30 : 0;
+      if (!near) placed.push({ lat: c.lat, lng: c.lng, n: 0 });
+      L.marker([c.lat, c.lng], { icon: pinIcon(c, shift), title: c.name, keyboard: true })
         .bindPopup(popupHtml(c))
         .addTo(pinLayer);
     }

@@ -155,7 +155,7 @@ function computeWeightedProfile(criteria, ctx) {
     narrative = `Critical ${criteria.hazardType.toLowerCase()} risk (${compositePct}%) with severe coastal/hazard pressure and ${ctx.ongoingIncidentsCount} open incident(s); immediate inland redirection is recommended.`;
     recommendations = [
       'Recommend mandatory pre-emptive evacuation for Baybay coastal and flood-prone zones.',
-      'Redirect evacuees from coastal shelters toward San Jose Inland Shelter (EC-003).',
+      'Move evacuees from coastal homes to the centers on Manlurip Road and open Barangay 86 Elementary School (EC-003) as overflow.',
       `Dispatch BHERT priority verification immediately for ${ctx.unaccountedCount} unaccounted and ${ctx.vulnerablePendingCount} vulnerable household(s).`,
       'Activate 24/7 BDRRMC command desk and request Tacloban City DRRMO / Coast Guard reinforcement.'
     ];
@@ -205,7 +205,7 @@ async function tryGeminiSynthesis(criteria, ctx, baseline) {
     `Defined Criteria: hazard=${criteria.hazardType}, signal=${criteria.signalLevel}, rain=${criteria.rainIntensity}, coastal=${criteria.coastalProximity}, density=${criteria.populationDensity}, history=${criteria.previousIncidents}, infrastructure=${criteria.infrastructureCondition}.`,
     `Computed Weighted Score: ${baseline.score}% (${baseline.level} Risk).`,
     `Barangay 87 Live System Snapshot (anonymized aggregates): openIncidents=${ctx.ongoingIncidentsCount} (highSeverity=${ctx.highSeverityIncidentsCount}), shelterUtilization=${ctx.shelterUtilizationPct}% (${ctx.availableSpaces} spaces left), unaccountedHouseholds=${ctx.unaccountedCount}, vulnerableNotEvacuated=${ctx.vulnerablePendingCount}, activeBulletins=${ctx.activeAlertsCount}.`,
-    `Designated Shelters: EC-001 Barangay 87 Multi-Purpose Hall (Manlurip Rd), EC-002 San Jose Central School (beside the hall, Manlurip Rd), EC-003 San Jose Central Inland Shelter (inland fallback).`,
+    `Designated Shelters: EC-001 Barangay 87 Multi-Purpose Hall (Manlurip Rd), EC-002 San Jose Central School (beside the hall, Manlurip Rd), EC-003 Barangay 86 Elementary School (beside San Jose Central School).`,
     `Respond ONLY with valid JSON matching {"summary": "<2 concise sentences>", "recommendations": ["<action 1>", "<action 2>", "<action 3>", "<action 4>"]}.`
   ].join('\n');
 
