@@ -145,7 +145,7 @@ function computeWeightedProfile(criteria, ctx) {
     narrative = `High ${criteria.hazardType.toLowerCase()} risk (${compositePct}%) requiring proactive evacuation coordination along Baybay and Manlurip Road while shelter occupancy is at ${ctx.shelterUtilizationPct}%.`;
     recommendations = [
       'Issue immediate pre-emptive evacuation advisory for Baybay coastal strip.',
-      'Open Barangay 87 Multi-Purpose Hall and Barangay 86 Elementary School intake desks.',
+      'Open Barangay 87 Multi-Purpose Hall and San Jose Central School intake desks.',
       `Deploy BHERT teams to locate ${ctx.unaccountedCount} unaccounted household(s) and assist ${ctx.vulnerablePendingCount} vulnerable household(s).`,
       `Resolve ${ctx.ongoingIncidentsCount} active incident report(s) and coordinate standby rescue units with Tacloban City DRRMO.`
     ];
@@ -205,7 +205,7 @@ async function tryGeminiSynthesis(criteria, ctx, baseline) {
     `Defined Criteria: hazard=${criteria.hazardType}, signal=${criteria.signalLevel}, rain=${criteria.rainIntensity}, coastal=${criteria.coastalProximity}, density=${criteria.populationDensity}, history=${criteria.previousIncidents}, infrastructure=${criteria.infrastructureCondition}.`,
     `Computed Weighted Score: ${baseline.score}% (${baseline.level} Risk).`,
     `Barangay 87 Live System Snapshot (anonymized aggregates): openIncidents=${ctx.ongoingIncidentsCount} (highSeverity=${ctx.highSeverityIncidentsCount}), shelterUtilization=${ctx.shelterUtilizationPct}% (${ctx.availableSpaces} spaces left), unaccountedHouseholds=${ctx.unaccountedCount}, vulnerableNotEvacuated=${ctx.vulnerablePendingCount}, activeBulletins=${ctx.activeAlertsCount}.`,
-    `Designated Shelters: EC-001 Barangay 87 Multi-Purpose Hall (Manlurip Rd), EC-002 Barangay 86 Elementary School (Cogon Rd), EC-003 San Jose Central Inland Shelter (inland fallback).`,
+    `Designated Shelters: EC-001 Barangay 87 Multi-Purpose Hall (Manlurip Rd), EC-002 San Jose Central School (beside the hall, Manlurip Rd), EC-003 San Jose Central Inland Shelter (inland fallback).`,
     `Respond ONLY with valid JSON matching {"summary": "<2 concise sentences>", "recommendations": ["<action 1>", "<action 2>", "<action 3>", "<action 4>"]}.`
   ].join('\n');
 

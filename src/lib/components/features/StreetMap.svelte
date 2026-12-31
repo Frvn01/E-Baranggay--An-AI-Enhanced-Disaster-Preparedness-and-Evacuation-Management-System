@@ -15,7 +15,7 @@
   let { centers, tall = false, onTilesFailed } = $props();
 
   /** Barangay 87, Tacloban City (used when no center has coordinates). */
-  const FALLBACK_VIEW = /** @type {[number, number]} */ ([11.1982, 125.0185]);
+  const FALLBACK_VIEW = /** @type {[number, number]} */ ([11.2050, 125.0220]);
 
   let mapEl = $state(/** @type {HTMLDivElement | undefined} */ (undefined));
   /** @type {import('leaflet').Map | null} */

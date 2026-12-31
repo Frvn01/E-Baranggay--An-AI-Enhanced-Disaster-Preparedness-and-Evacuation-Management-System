@@ -196,7 +196,7 @@
 
       <!-- Safe Evacuation Routes (Green dashed) -->
       {#if showRoutes}
-        <!-- Primary inland route along Manlurip Rd to Brgy 87 Hall & Brgy 86 School -->
+        <!-- Primary inland route along Manlurip Rd to Brgy 87 Hall & San Jose Central School -->
         <path
           d="M235,485 C270,415 345,320 465,245 L515,140 L525,82"
           fill="none"

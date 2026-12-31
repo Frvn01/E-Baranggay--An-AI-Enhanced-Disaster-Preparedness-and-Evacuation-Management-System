@@ -14,7 +14,7 @@
     'From Baybay coastal homes, move west toward Manlurip Road right away.',
     'Follow Manlurip Road north past Madison Park Hotel and Doorz @ Manlurip.',
     'For typhoon or flood, check in at the Barangay 87 Multi-Purpose Hall (C1).',
-    'For storm surge, continue north on Cogon Road to Barangay 86 Elementary School (C2), or west to the San Jose Inland Shelter (C3).'
+    'If the hall is full, go next door to San Jose Central School (C2). For storm surge, continue west, away from the coast, to the San Jose Inland Shelter (C3).'
   ];
 </script>
 
